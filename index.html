@@ -159,6 +159,33 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:f
 }
 @media(max-width:860px){.map3d-shell{height:380px}}
 
+
+/* Polished Dashboard Right-Column & Hero Telemetry */
+.chart-wrap{position:relative;width:100%;height:158px;margin-top:6px}
+.chart-svg{width:100%;height:100%;overflow:visible;display:block}
+.chart-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--m);margin-top:6px;padding:0 2px}
+.pass-card{
+  background:linear-gradient(135deg,rgba(198,255,61,.08) 0%,rgba(14,21,37,.95) 55%),var(--p);
+  border:1px solid rgba(198,255,61,.22);position:relative;overflow:hidden;
+}
+.pass-card::after{
+  content:"";position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(198,255,61,.16),transparent 70%);pointer-events:none;
+}
+.hero-tel{
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(14,21,37,.95));
+  border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:20px;
+  box-shadow:0 24px 60px -20px #000;display:flex;flex-direction:column;gap:14px;
+}
+.mini-row{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.mini-bay{
+  height:34px;border-radius:7px;border:1px solid;display:grid;place-items:center;
+  font-size:10px;font-weight:700;transition:.2s;
+}
+.mini-bay.free{background:rgba(52,224,138,.12);border-color:rgba(52,224,138,.45);color:var(--g)}
+.mini-bay.occ{background:rgba(255,93,108,.14);border-color:rgba(255,93,108,.45);color:var(--r)}
+.mini-bay.res{background:rgba(255,194,61,.14);border-color:rgba(255,194,61,.45);color:var(--y)}
+
 /* Apartment P2P Cards & Switch */
 .sw{position:relative;width:44px;height:24px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--b);transition:.2s;flex:none}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--m);transition:.2s}
@@ -201,7 +228,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:f
 <div id="app"></div>
 <div id="toasts"></div>
 <script>
-const $=s=>document.querySelector(s),M=6e4,H=36e5,K="smartpark-apex-final-v5";
+const $=s=>document.querySelector(s),M=6e4,H=36e5,K="smartpark-apex-final-v6";
 const API_BASE=(location.protocol==="http:"||location.protocol==="https:")&&location.port==="8080"?"":"http://localhost:8080";
 let backendLive=false;
 
@@ -259,7 +286,7 @@ function seed(){
   for(let i=1;i<=8;i++) slots.push({id:`C-${String(i).padStart(2,"0")}`,z:"R1",t:"4W",ev:i>=7?1:0,cov:1,acc:i<=2?1:0,blk:0});
   for(let i=9;i<=16;i++) slots.push({id:`C-${String(i).padStart(2,"0")}`,z:"R2",t:"4W",ev:i>=15?1:0,cov:1,acc:i<=10?1:0,blk:0});
   const bk=[]; let c=0;
-  const add=(sid,s,e,st,pl)=>bk.push({id:"b"+(++c),sid,uid:"x"+c,s:t+s*M,e:t+e*M,st,price:50+c*6,plate:pl||"TS09CD"+(1020+c*17),ts:t});
+  const add=(sid,s,e,st,pl)=>bk.push({id:"b"+(++c),sid,uid:"x"+c,s:t+s*M,e:t+e*M,st,price:0,plate:pl||"TS09CD"+(1020+c*17),ts:t});
   ["C-01","C-02","C-05","C-09","C-10","C-13"].forEach((s,i)=>add(s,-40+i*3,95+i*9,"active"));
   ["C-04","C-12"].forEach(s=>add(s,25,150,"reserved"));
 
@@ -288,7 +315,7 @@ const free=(id,s,e)=>!S.bk.some(b=>b.sid===id&&live(b)&&ov(b.s,b.e,s,e));
 const st=(x,s,e)=>{if(x.blk)return"blocked";const o=S.bk.filter(b=>b.sid===x.id&&live(b)&&ov(b.s,b.e,s,e));return!o.length?"free":o.some(b=>b.st==="active")?"occ":"res"};
 const nowSt=x=>{const n=now();if(x.blk)return"blocked";if(S.bk.some(b=>b.sid===x.id&&b.st==="active"&&b.s<=n&&b.e>n))return"occ";return S.bk.some(b=>b.sid===x.id&&live(b)&&ov(b.s,b.e,n,n+H))?"res":"free"};
 const match=(x,n)=>!x.blk&&x.t===n.t&&(!n.ev||x.ev)&&(!n.cov||x.cov)&&(!n.acc||x.acc);
-function price(x,s,e){const h=(e-s)/H,base=(x.t==="4W"?40:15)*h,add=((x.ev?25:0)+(x.cov?10:0))*h,same=S.slots.filter(y=>y.t===x.t&&!y.blk),d=same.filter(y=>st(y,s,e)!=="free").length/Math.max(1,same.length),mult=+(1+d*.6).toFixed(2),sur=(base+add)*(mult-1);return{h,base,add,d,mult,sur,tot:Math.round(base+add+sur)}}
+function price(x,s,e){const h=(e-s)/H,base=0,add=(x.ev?10:0)*h,d=0,mult=1,sur=0;return{h,base,add,d,mult,sur,tot:Math.round(base+add)}}
 const nt=(uid,title,body,type="info",x={})=>S.nt.unshift({id:++S.seq,uid,title,body,type,ts:now(),read:0,...x});
 const cmp=(a,b)=>(a.acc?0:1)-(b.acc?0:1)||a.ts-b.ts;
 
@@ -332,6 +359,23 @@ function qr(seedStr){let h=0;for(const c of seedStr)h=(h*31+c.charCodeAt(0))>>>0
 function occNow(){const a=S.slots.filter(s=>!s.blk);return Math.round(a.filter(s=>nowSt(s)!=="free").length/Math.max(1,a.length)*100)}
 function predict(){const h0=new Date(now()).getHours(),dev=occNow()-S.hist[h0];return[...Array(12)].map((_,i)=>{const h=(h0+i)%24;return{h,v:Math.max(2,Math.min(98,Math.round(S.hist[h]+dev*Math.pow(.7,i))))}})}
 const bars=(v,l,pr)=>`<div class="bars">${v.map((x,i)=>`<div class="bar ${pr?"pr":""}" style="height:${Math.max(2,x)}%" title="${l[i]}: ${x}%"></div>`).join("")}</div><div class="bl">${l.map((x,i)=>`<span>${i%(l.length>12?3:1)?"":x}</span>`).join("")}</div>`;
+function smoothChart(vals, labels, accent="#c6ff3d"){
+  const W=340, Ht=136, padX=8, padY=14, max=100;
+  const pts=vals.map((v,i)=>[padX+(i/(vals.length-1))*(W-padX*2), Ht-padY-(v/max)*(Ht-padY*2)]);
+  let d=`M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){
+    const [x0,y0]=pts[i], [x1,y1]=pts[i+1], cx=(x0+x1)/2;
+    d+=` C ${cx.toFixed(1)} ${y0.toFixed(1)}, ${cx.toFixed(1)} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  }
+  const area=`${d} L ${pts[pts.length-1][0].toFixed(1)} ${Ht} L ${pts[0][0].toFixed(1)} ${Ht} Z`;
+  const gid="cg"+Math.random().toString(36).slice(2,7);
+  const grid=[25,50,75].map(g=>{const y=Ht-padY-(g/max)*(Ht-padY*2);return`<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4"/>`}).join("");
+  const dots=pts.map(([x,y],i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${accent}" stroke="#0e1525" stroke-width="1.5"><title>${labels[i]}: ${vals[i]}%</title></circle>`).join("");
+  return`<div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${accent}" stop-opacity="0.34"/><stop offset="100%" stop-color="${accent}" stop-opacity="0.01"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="${accent}" stroke-width="2.4" stroke-linecap="round"/>${dots}
+  </svg></div><div class="chart-labels">${labels.filter((_,i)=>i%2===0||i===labels.length-1).map(l=>`<span>${l}</span>`).join("")}</div>`;
+}
 function win(){const s=new Date(ui.d+"T"+ui.s).getTime(),e=new Date(ui.d+"T"+ui.e).getTime();return[s,e]}
 function initWin(){const n=new Date(now()),p=x=>String(x).padStart(2,"0"),m=Math.ceil(n.getMinutes()/5)*5,s=new Date(n);s.setMinutes(m,0,0);let e=new Date(+s+2*H);if(e.getDate()!==s.getDate())e=new Date(new Date(s).setHours(23,59));ui.d=s.getFullYear()+"-"+p(s.getMonth()+1)+"-"+p(s.getDate());ui.s=p(s.getHours())+":"+p(s.getMinutes());ui.e=p(e.getHours())+":"+p(e.getMinutes())}
 const chips=o=>{const f=ui[o];return`<div class="row"><span class="ch on">${I("car",15)}Car (4W) Slots</span><span class="bd g">Bikes: Open Random Zone</span>${[["ev","EV charging","bolt"],["cov","Tree-Shaded / Covered","cov"],["acc","Accessible","acc"]].map(([k,l,i])=>`<button class="ch ${f[k]?"on":""}" data-a="chip" data-o="${o}" data-k="${k}">${I(i,15)}${l}</button>`).join("")}</div>`};
@@ -366,9 +410,20 @@ V.dash=u=>{
   return`<div class="ph row sp"><div><h2>Good ${new Date(now()).getHours()<12?"morning":"day"}, ${u.n.split(" ")[0]}</h2><p class="mu">Live availability across IARE Campus Lot & Apartment P2P Exchange.</p></div><div class="row"><button class="btn s" data-a="go" data-v="apt">${I("home",15)}Apartment P2P (${sharedCount} free)</button><button class="btn s pri" data-a="go" data-v="book">${I("pin",15)}Book Campus Slot</button></div></div>
   <div class="g4" style="margin-bottom:18px">${stat("Campus slots",tot,"","car")}${stat("Available now",c.free,"g","check")}${stat("Occupied",c.occ,"r","users")}${stat("P2P Shared",sharedCount,"l","home")}</div>
   <div class="g2"><div class="card"><div class="row sp"><h3>IARE Campus Parking Map</h3><span class="bd g">${c.free} free</span></div>${legend}${map(s=>({k:nowSt(s)}))}</div>
-  <div class="col"><div class="card"><div class="row sp"><h3>Vacancy forecast</h3><span class="bd l">${I("spark",12)} AI model</span></div><p class="mu sm" style="margin:4px 0 14px">Expected occupancy, next 12 hours. Quietest: <b style="color:var(--t)">${String(best.h).padStart(2,"0")}:00</b> (${best.v}%).</p>${bars(pr.map(x=>x.v),pr.map(x=>x.h+"h"),1)}</div>
-  <div class="card"><h3>${mine?"Your next campus pass":"No upcoming booking"}</h3>${mine?`<p class="mu" style="margin:6px 0 12px">Slot <b style="color:var(--l)">${mine.sid}</b> · ${dt(mine.s)} ${tm(mine.s)}–${tm(mine.e)}</p><button class="btn" data-a="pass" data-id="${mine.id}">${I("qr",16)}Show QR pass</button>`:`<p class="mu" style="margin:6px 0 12px">Reserve a campus slot or share an idle apartment slot to earn ₹.</p><button class="btn s pri" data-a="go" data-v="book">Book a slot</button>`}</div></div></div>
-  <div class="card" style="margin-top:18px"><h3>Judge Demo Walkthrough · Switch Accounts Instantly</h3><div class="flow" style="margin-top:14px"><div><div class="si l">${I("pin")}</div><b>1. Aarav books B6 or shares APT-01</b><p class="mu sm">Book EV slot B6, check in via QR, or toggle Flat A-204 P2P sharing.</p><div style="margin-top:10px">${U("u1","Act as Aarav")}</div></div><div><div class="si y">${I("clock")}</div><b>2. Priya joins queue / books P2P</b><p class="mu sm">Join the EV waiting list or rent Aarav's idle paid apartment slot.</p><div style="margin-top:10px">${U("u2","Act as Priya")}</div></div><div><div class="si g">${I("swap")}</div><b>3. Release early / Admin control</b><p class="mu sm">Release early to notify Priya instantly, or inspect Admin analytics.</p><div style="margin-top:10px">${U("a1","Act as Admin")}</div></div></div></div>`;
+  <div class="col">
+    <div class="card">
+      <div class="row sp"><h3>Vacancy forecast</h3><span class="bd l">${I("spark",12)} AI model</span></div>
+      <p class="mu sm" style="margin:4px 0 10px">Next 12h occupancy · Quietest at <b style="color:var(--l)">${String(best.h).padStart(2,"0")}:00</b> (${best.v}%)</p>
+      ${smoothChart(pr.map(x=>x.v), pr.map(x=>String(x.h).padStart(2,"0")+"h"), "#7aa2ff")}
+    </div>
+    <div class="card pass-card">
+      <div class="row sp"><h3>${mine?"Active Campus Pass":"Quick Campus Pass"}</h3><span class="bd g">Free · IARE</span></div>
+      ${mine
+        ? `<div class="row" style="margin:12px 0"><div class="sb">${mine.sid}</div><div><b>${dt(mine.s)} · ${tm(mine.s)}–${tm(mine.e)}</b><div class="mu sm">${mine.plate} · Ready for QR check-in</div></div></div><button class="btn pri" style="width:100%" data-a="pass" data-id="${mine.id}">${I("qr",16)}Open Digital QR Pass</button>`
+        : `<p class="mu sm" style="margin:8px 0 14px">Campus car slots are free for students & faculty. Tap any green 3D bay or book in one click.</p><div class="row"><button class="btn pri" style="flex:1" data-a="go" data-v="book">${I("pin",15)}Reserve Car Slot</button><button class="btn" data-a="go" data-v="apt">${I("home",15)}P2P</button></div>`}
+    </div>
+  </div></div>
+  <div class="card" style="margin-top:18px"><h3>Judge Demo Walkthrough · Switch Accounts Instantly</h3><div class="flow" style="margin-top:14px"><div><div class="si l">${I("pin")}</div><b>1. Aarav books C-07 or shares APT-01</b><p class="mu sm">Book EV car slot C-07, check in via QR, or toggle Flat A-204 P2P sharing.</p><div style="margin-top:10px">${U("u1","Act as Aarav")}</div></div><div><div class="si y">${I("clock")}</div><b>2. Priya joins queue / books P2P</b><p class="mu sm">Join the waiting list or rent Aarav's idle paid apartment slot.</p><div style="margin-top:10px">${U("u2","Act as Priya")}</div></div><div><div class="si g">${I("swap")}</div><b>3. Release early / Admin control</b><p class="mu sm">Release early to notify Priya instantly, or inspect Admin analytics.</p><div style="margin-top:10px">${U("a1","Act as Admin")}</div></div></div></div>`;
 };
 
 V.book=u=>{
@@ -379,10 +434,9 @@ V.book=u=>{
   <div class="row sp"><span class="mu sm">${ok?fr.length+" matching slots free in this window":"Departure must be after arrival"}</span><button class="btn s" data-a="rec">${I("spark",15)}Smart pick</button></div></div>
   <div style="margin-top:16px">${legend}${map(x=>({k:st(x,s,e),dim:!match(x,ui.f)}),rec)}</div></div>
   <div class="card sticky"><h3>Reservation summary</h3>${sel&&p?`<div class="row" style="margin:12px 0"><div class="sb">${sel.id}</div><div><b>${ZN[sel.z]}</b><div class="mu sm">${dt(s)} · ${tm(s)}–${tm(e)} · ${p.h.toFixed(1)}h</div></div></div>
-  <div class="pw"><span class="mu">Base (${sel.t==="4W"?"₹40":"₹15"}/h)</span><span>₹${p.base.toFixed(0)}</span></div>
-  <div class="pw"><span class="mu">EV / shaded add-ons</span><span>₹${p.add.toFixed(0)}</span></div>
-  <div class="pw"><span class="mu">Demand surge ×${p.mult} (${Math.round(p.d*100)}% busy)</span><span>₹${p.sur.toFixed(0)}</span></div>
-  <div class="pw t"><span>Total</span><span>₹${p.tot}</span></div>
+  <div class="pw"><span class="mu">Campus Student/Faculty Pass</span><span style="color:var(--g)">Free (₹0)</span></div>
+  <div class="pw"><span class="mu">EV Charging (₹10/hr if EV)</span><span>₹${p.add.toFixed(0)}</span></div>
+  <div class="pw t"><span>Total</span><span>${p.tot===0?"FREE":"₹"+p.tot}</span></div>
   <label class="f" style="margin-top:12px">Vehicle number</label><input value="${ui.plate}" data-k="plate" maxlength="14">
   <button class="btn pri lg" style="width:100%;margin-top:14px" data-a="book">Confirm reservation</button>
   <p class="mu sm" style="margin-top:10px">Synced to Java OOP Backend · Overlap & duplicate checks active.</p>`
@@ -504,7 +558,13 @@ function land(){
   const cells=[...Array(24)].map((_,i)=>`<div style="animation-delay:-${(i*1.7)%7}s"></div>`).join("");
   return`<nav class="nav2"><div class="logo" style="padding:0"><div class="lm">P</div>SmartPark <span class="bd l" style="font-weight:600">Team Apex</span></div><div class="row"><span class="bd ${backendLive?"g":""}">${backendLive?'<span class="pulse"></span> Java OOP Backend':'Local Demo Mode'}</span><button class="btn" data-a="auth">Sign in</button><button class="btn pri" data-a="demo" data-id="u1">Launch Demo</button></div></nav>
   <section class="hero"><div><span class="bd l">IARE Campus Lot · Apartment P2P Exchange</span><h1>Find Your Slot. Save Your Time.</h1><p>Reserve campus parking on a live aerial bay map, share your idle paid apartment slot to earn ₹, and check in with an animated QR pass.</p><div class="row" style="margin-top:26px"><button class="btn pri lg" data-a="demo" data-id="u1">Open Live Dashboard</button><button class="btn lg" data-a="auth">Sign in / Switch Role</button></div></div>
-  <div class="card" style="padding:0"><div class="row sp" style="padding:16px 22px 0"><b>IARE Campus · Aerial Grid</b><span class="bd g">Live telemetry</span></div><div class="lot">${cells}</div><div class="lg2" style="padding:0 22px 18px;margin:0"><span style="--c:var(--g)">Available</span><span style="--c:var(--r)">Occupied</span><span style="--c:var(--y)">Reserved</span></div></div></section>
+  <div class="hero-tel">
+    <div class="row sp"><div><b>IARE Innovation Centre · Live Lot</b><div class="mu sm">16 Car Bays · Open North Bike Zone</div></div><span class="bd g"><span class="pulse"></span> Live</span></div>
+    <div style="background:rgba(52,224,138,.08);border:1px dashed rgba(52,224,138,.35);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px"><span style="color:var(--g);font-weight:600">North Open Bike Zone</span><span class="mu">Park Randomly · Free</span></div>
+    <div><div class="mu sm" style="margin-bottom:6px">Car Row 1 (C-01 – C-08)</div><div class="mini-row">${S.slots.filter(s=>s.z==="R1").map(s=>`<div class="mini-bay ${nowSt(s)}">${s.id.slice(2)}</div>`).join("")}</div></div>
+    <div><div class="mu sm" style="margin-bottom:6px">Car Row 2 (C-09 – C-16)</div><div class="mini-row">${S.slots.filter(s=>s.z==="R2").map(s=>`<div class="mini-bay ${nowSt(s)}">${s.id.slice(2)}</div>`).join("")}</div></div>
+    <div class="lg2" style="margin:2px 0 0"><span style="--c:var(--g)">Available</span><span style="--c:var(--r)">Occupied</span><span style="--c:var(--y)">Reserved</span></div>
+  </div></section>
   <section class="sec"><div class="g3">${[
     ["pin","IARE Aerial Bay Map","Modeled directly on our college parking layout with concrete lanes, terracotta bays, and tree-shaded zones."],
     ["home","Apartment P2P Sharing","Pay monthly for an apartment slot? Toggle it open when you're away and earn ₹ per hour from visitors."],
