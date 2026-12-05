@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartPark · Team Apex — Find Your Slot. Save Your Time.</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b16;--p:#0e1525;--p2:#141d33;--b:rgba(255,255,255,.08);
+  --t:#e8edf7;--m:#8791a8;--l:#c6ff3d;--r:#ff5d6c;--y:#ffc23d;--g:#34e08a;--bl:#7aa2ff;
+  --terra:rgba(184,78,70,.16);--terra-b:rgba(235,140,130,.24);--lane:rgba(255,255,255,.045);--tree:#1f5c3a;
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg) radial-gradient(900px 500px at 85% -10%,rgba(198,255,61,.08),transparent) fixed;color:var(--t);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+h1,h2,h3{letter-spacing:-.02em;font-weight:650}h2{font-size:24px}h3{font-size:16px}.mu{color:var(--m)}.sm{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:10px;border:1px solid var(--b);background:var(--p2);font-weight:500;transition:.18s}
+.btn:hover{border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
+.btn:focus-visible,.slot:focus-visible,.ch:focus-visible,.nv:focus-visible{outline:2px solid var(--l);outline-offset:2px}
+.btn.pri{background:var(--l);color:#0a1204;border-color:var(--l);font-weight:600;box-shadow:0 8px 26px -10px rgba(198,255,61,.6)}
+.btn.s{padding:6px 11px;font-size:13px}.btn.d{color:var(--r)}.btn.lg{padding:13px 22px;font-size:15px}.btn:disabled{opacity:.4;pointer-events:none}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--p);border:1px solid var(--b);border-radius:16px;padding:20px;box-shadow:0 14px 34px -22px #000}
+input,select{background:#0a1020;border:1px solid var(--b);border-radius:10px;padding:9px 12px;width:100%;color-scheme:dark}
+input:focus,select:focus{outline:0;border-color:var(--l)}
+label.f{display:block;font-size:12.5px;color:var(--m);margin-bottom:5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.col{display:flex;flex-direction:column;gap:14px}
+.g2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.bk{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}.sticky{position:sticky;top:84px}
+.ch{padding:7px 13px;border-radius:99px;border:1px solid var(--b);color:var(--m);display:inline-flex;gap:6px;align-items:center;transition:.15s}.ch:hover{color:var(--t)}.ch.on{border-color:var(--l);color:var(--l);background:rgba(198,255,61,.08)}
+.bd{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:500;background:rgba(255,255,255,.07);color:var(--m);display:inline-flex;align-items:center;gap:5px}
+.bd.g{background:rgba(52,224,138,.12);color:var(--g)}.bd.r{background:rgba(255,93,108,.12);color:var(--r)}.bd.y{background:rgba(255,194,61,.12);color:var(--y)}.bd.l{background:rgba(198,255,61,.12);color:var(--l)}.bd.bl{background:rgba(122,162,255,.12);color:var(--bl)}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(52,224,138,.7);animation:pu 1.8s infinite}@keyframes pu{70%{box-shadow:0 0 0 7px rgba(52,224,138,0)}100%{box-shadow:0 0 0 0 rgba(52,224,138,0)}}
+.shell{display:grid;grid-template-columns:238px 1fr;min-height:100vh;transition:grid-template-columns .25s}.shell.c{grid-template-columns:72px 1fr}
+aside{position:sticky;top:0;height:100vh;padding:18px 12px;border-right:1px solid var(--b);background:rgba(10,15,28,.75);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:5px}.c .lbl{display:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 10px 18px}.lm{width:30px;height:30px;border-radius:9px;background:var(--l);color:#0a1204;display:grid;place-items:center;font-weight:800;flex:none}
+.nv{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--m);width:100%;text-align:left;transition:.15s}.nv:hover{background:rgba(255,255,255,.05);color:var(--t)}.nv.on{background:rgba(198,255,61,.1);color:var(--l)}
+main{min-width:0}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:12px;padding:14px 28px;backdrop-filter:blur(14px);background:rgba(7,11,22,.78);border-bottom:1px solid var(--b)}
+.content{padding:28px;max-width:1280px;margin:auto}.ph{margin-bottom:22px}
+.ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--b);display:grid;place-items:center;position:relative;color:var(--m)}.ib:hover{color:var(--t)}
+.dot{position:absolute;top:-5px;right:-5px;background:var(--l);color:#0a1204;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--l),#4ade80);color:#0a1204;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.bell{position:absolute;right:0;top:48px;width:340px;max-width:90vw;z-index:40;box-shadow:0 30px 60px -20px #000}
+.nti{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid var(--b)}.nti:last-child{border:0}
+.si{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.06)}.si.g{background:rgba(52,224,138,.12);color:var(--g)}.si.r{background:rgba(255,93,108,.12);color:var(--r)}.si.y{background:rgba(255,194,61,.12);color:var(--y)}.si.l{background:rgba(198,255,61,.12);color:var(--l)}
+.stat{display:flex;gap:14px;align-items:center}.stat b{font-size:27px;display:block;line-height:1.1;letter-spacing:-.02em}.stat span{font-size:12.5px;color:var(--m)}
+
+/* IARE Aerial Campus Lot Layout (inspired by college aerial photo) */
+.iare-lot{background:linear-gradient(180deg,#0b1120,#090f1d);border:1px solid var(--b);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.iare-canopy{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 10px;border-bottom:1px dashed rgba(52,224,138,.2);margin-bottom:12px}
+.tree-row{display:flex;gap:8px;align-items:center}
+.tree{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#34d399,#14532d);box-shadow:0 0 10px rgba(52,211,153,.28);opacity:.85}
+.iare-grid{display:grid;grid-template-columns:1fr 34px 1fr;gap:10px;align-items:stretch}
+.drive-lane{background:var(--lane);border-left:1px dashed rgba(255,255,255,.12);border-right:1px dashed rgba(255,255,255,.12);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:10px 0;color:var(--m);font-size:10px;letter-spacing:.12em;writing-mode:vertical-rl;text-orientation:mixed}
+.bay-block{background:var(--terra);border:1px solid var(--terra-b);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.bay-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:600;color:#f1d3cf}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.slot{height:58px;border-radius:10px;border:1px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:.18s;font-weight:600;position:relative;font-size:13px}
+.slot i{height:12px;display:flex;gap:3px;font-style:normal;opacity:.85}
+.slot.free{background:rgba(52,224,138,.12);border-color:rgba(52,224,138,.48);color:var(--g)}.slot.free:hover{transform:translateY(-2px);box-shadow:0 8px 20px -8px var(--g)}
+.slot.occ{background:rgba(255,93,108,.12);border-color:rgba(255,93,108,.45);color:var(--r)}
+.slot.res{background:rgba(255,194,61,.12);border-color:rgba(255,194,61,.45);color:var(--y)}
+.slot.blocked{background:repeating-linear-gradient(45deg,#151c2e,#151c2e 6px,#10172a 6px,#10172a 12px);border-color:var(--b);color:var(--m)}
+.slot.sel{outline:2px solid var(--l);outline-offset:2px;background:rgba(198,255,61,.2);color:var(--l)}
+.slot.rec::after{content:"";position:absolute;inset:-4px;border-radius:13px;border:1px dashed var(--l);animation:pl 1.6s infinite}
+.slot.dim{opacity:.22}@keyframes pl{50%{opacity:.2}}
+
+
+/* 3D Cartoon IARE Campus Map (Blue-Line Sketch: College Roads + Open Bike Zone + Car Row 1 & 2) */
+.campus-stage{background:radial-gradient(circle at 50% 45%,#121e36 0%,#080d1a 100%);border:1px solid var(--b);border-radius:16px;padding:14px;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.iso-wrap{perspective:1150px;width:100%;display:flex;justify-content:center;padding:8px 0 22px}
+.iso-board{
+  width:100%;max-width:680px;background:#161e30;border:3px solid #283652;border-radius:18px;padding:12px;
+  transform-style:preserve-3d;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s;
+  box-shadow:0 28px 50px -18px rgba(0,0,0,.85), 0 10px 0 #0e1422;
+}
+.iso-board.is3d{
+  transform:rotateX(42deg) rotateZ(var(--rot,-12deg)) scale(.93);
+  box-shadow:-16px 34px 45px rgba(0,0,0,.82), -6px 12px 0 #0d1320;
+}
+.campus-frame{display:grid;grid-template-columns:32px 1fr 32px;gap:8px;align-items:stretch}
+.v-road{
+  background:linear-gradient(180deg,#1e293b,#172033);
+  border:2px solid rgba(56,189,248,.48);border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:10px 0;
+  color:#7dd3fc;font-size:9px;font-weight:700;letter-spacing:.14em;writing-mode:vertical-rl;
+  box-shadow:inset 0 0 14px rgba(56,189,248,.12);
+}
+.h-road{
+  height:26px;background:linear-gradient(90deg,#1e293b,#263449,#1e293b);
+  border-top:2px solid rgba(56,189,248,.48);border-bottom:2px solid rgba(56,189,248,.48);
+  border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;
+  color:#7dd3fc;font-size:9.5px;font-weight:700;letter-spacing:.11em;position:relative;
+}
+.h-road::after{content:"";position:absolute;left:22%;right:22%;top:50%;border-top:1.5px dashed rgba(255,255,255,.26)}
+.h-road span{position:relative;z-index:2;background:#1e293b;padding:0 5px}
+.bike-open-zone{
+  background:radial-gradient(circle at 50% 50%,rgba(34,197,94,.16),rgba(15,23,42,.65));
+  border:2px dashed rgba(52,224,138,.45);border-radius:12px;padding:10px 12px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+}
+.bike-scatter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-around;padding:2px 4px}
+.c-tree{
+  width:19px;height:19px;border-radius:50%;
+  background:radial-gradient(circle at 32% 32%,#4ade80 0%,#16a34a 55%,#14532d 100%);
+  box-shadow:0 4px 0 #0d3b1e, 0 6px 10px rgba(0,0,0,.45);flex:none;
+}
+.rand-bike{
+  width:21px;height:8px;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#0284c7);
+  box-shadow:0 3px 0 rgba(0,0,0,.5);position:relative;opacity:.92;
+}
+.rand-bike::after{content:"";position:absolute;right:2px;top:1.5px;width:4px;height:5px;border-radius:50%;background:#fef08a}
+.car-bay{
+  background:repeating-linear-gradient(90deg,rgba(176,78,68,.34) 0 18px,rgba(148,60,52,.38) 18px 36px);
+  border:2px solid rgba(242,184,176,.35);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.35);
+}
+.car-row-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.car3d{width:30px;height:16px;border-radius:5px;position:relative;margin-bottom:2px;box-shadow:0 3px 0 rgba(0,0,0,.45), 0 5px 8px rgba(0,0,0,.5)}
+.car3d.red{background:linear-gradient(135deg,#ff6b78,#dc2626)}
+.car3d.amber{background:linear-gradient(135deg,#fcd34d,#d97706)}
+.car3d::before{content:"";position:absolute;top:2.5px;left:5px;right:7px;bottom:2.5px;background:rgba(15,23,42,.72);border-radius:3px}
+.car3d::after{content:"";position:absolute;top:3px;right:2px;width:2.5px;height:10px;background:#fef08a;border-radius:2px;box-shadow:0 0 5px #fef08a}
+
+
+/* Realistic 3D WebGL Campus Map Viewport */
+.map3d-shell{
+  position:relative;width:100%;height:460px;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+  background:radial-gradient(circle at 50% 45%,#101a30 0%,#060a14 100%);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.6);
+  touch-action:none;user-select:none;cursor:grab;
+}
+.map3d-shell:active{cursor:grabbing}
+.map3d-canvas{width:100%;height:100%;display:block}
+.map3d-hint{
+  position:absolute;left:12px;bottom:12px;z-index:8;pointer-events:none;
+  background:rgba(7,11,22,.78);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.1);border-radius:99px;
+  padding:5px 12px;font-size:11.5px;color:var(--m);display:flex;align-items:center;gap:8px;
+}
+.map3d-hint b{color:var(--l);font-weight:600}
+.map3d-tip{
+  position:absolute;z-index:12;pointer-events:none;display:none;
+  background:rgba(10,16,30,.92);backdrop-filter:blur(10px);
+  border:1px solid rgba(198,255,61,.35);border-radius:10px;
+  padding:7px 11px;font-size:12px;box-shadow:0 12px 28px rgba(0,0,0,.6);
+  transform:translate(-50%,-115%);white-space:nowrap;
+}
+.map3d-badge{
+  position:absolute;top:12px;left:12px;z-index:8;pointer-events:none;
+  background:rgba(7,11,22,.76);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.1);border-radius:99px;
+  padding:5px 11px;font-size:11.5px;color:#d6e4ff;display:flex;align-items:center;gap:6px;
+}
+@media(max-width:860px){.map3d-shell{height:380px}}
+
+/* Apartment P2P Cards & Switch */
+.sw{position:relative;width:44px;height:24px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid var(--b);transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--m);transition:.2s}
+.sw.on{background:rgba(198,255,61,.25);border-color:var(--l)}.sw.on::after{left:22px;background:var(--l)}
+.apt-card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--p);border:1px solid var(--b);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;transition:.18s}
+.apt-card.shared{border-color:rgba(52,224,138,.35)}.apt-card.rented{border-color:rgba(255,194,61,.4)}
+
+.lg2{display:flex;gap:14px;font-size:12px;color:var(--m);margin:4px 0 12px;flex-wrap:wrap}.lg2 span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--c)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:145px}.bar{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--l),rgba(198,255,61,.2));min-height:3px;transition:.3s}.bar.pr{background:linear-gradient(180deg,var(--bl),rgba(122,162,255,.18))}.bl{display:flex;gap:5px;font-size:10.5px;color:var(--m);margin-top:6px}.bl span{flex:1;text-align:center}
+.pw{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--b);font-size:13.5px}.pw.t{border:0;font-size:17px;font-weight:650;color:var(--l)}
+.tbl{width:100%;border-collapse:collapse}.tbl td,.tbl th{padding:10px 8px;border-bottom:1px solid var(--b);text-align:left;font-size:13px}.tbl th{color:var(--m);font-weight:500}.ov{overflow-x:auto}
+.bkc{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.sb{width:54px;height:54px;border-radius:14px;background:rgba(198,255,61,.1);color:var(--l);display:grid;place-items:center;font-weight:700;font-size:16px}
+.emp{text-align:center;padding:34px 12px;color:var(--m)}.emp .si{margin:0 auto 12px;width:52px;height:52px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.flow>div{padding:14px;border:1px solid var(--b);border-radius:12px;background:rgba(255,255,255,.02)}.flow .si{margin-bottom:8px}
+.mo{position:fixed;inset:0;z-index:60;background:rgba(3,6,14,.74);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}
+.md{width:380px;max-width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;animation:up .3s}@keyframes up{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.tk{width:56px;height:56px;border-radius:50%;background:rgba(198,255,61,.14);display:grid;place-items:center;color:var(--l);animation:pop .5s}.tk path{stroke-dasharray:30;animation:dr .6s .2s both}@keyframes dr{from{stroke-dashoffset:30}}@keyframes pop{from{transform:scale(.4);opacity:0}}
+#toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;flex-direction:column;gap:8px}
+.ts{background:#18233d;border:1px solid var(--b);border-left:3px solid var(--l);padding:11px 16px;border-radius:10px;box-shadow:0 14px 30px -10px #000;animation:up .25s;max-width:330px}.ts.r{border-left-color:var(--r)}
+.sk{height:110px;border-radius:16px;background:linear-gradient(90deg,var(--p) 25%,var(--p2) 50%,var(--p) 75%);background-size:200% 100%;animation:sh 1.1s infinite}@keyframes sh{to{background-position:-200% 0}}
+.nav2{display:flex;align-items:center;justify-content:space-between;padding:18px 6vw;max-width:1280px;margin:auto}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:48px 6vw 64px;max-width:1280px;margin:auto}
+.hero h1{font-size:clamp(36px,5.2vw,58px);line-height:1.05;margin:18px 0}.hero p{font-size:16.5px;color:var(--m);max-width:500px}
+.lot{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:22px}.lot div{aspect-ratio:1;border-radius:11px;border:1px solid;animation:fl 7s infinite}
+@keyframes fl{0%,100%{background:rgba(52,224,138,.14);border-color:rgba(52,224,138,.5)}35%{background:rgba(255,93,108,.14);border-color:rgba(255,93,108,.5)}70%{background:rgba(255,194,61,.14);border-color:rgba(255,194,61,.5)}}
+.sec{max-width:1280px;margin:auto;padding:26px 6vw}.foot{border-top:1px solid var(--b);padding:26px 6vw;display:flex;justify-content:space-between;color:var(--m);flex-wrap:wrap;gap:10px;margin-top:36px;font-size:13px}
+.auth{max-width:410px;margin:7vh auto;padding:0 16px}.tabbar{display:none}
+@media(max-width:860px){
+  .shell,.shell.c{grid-template-columns:1fr}aside{display:none}.content{padding:18px 16px 96px}header.top{padding:12px 16px}
+  .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(10,15,28,.95);backdrop-filter:blur(16px);border-top:1px solid var(--b);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--m);padding:6px 0}.tabbar .on{color:var(--l)}
+  .g2,.g3,.bk,.hero,.flow,.iare-grid{grid-template-columns:1fr}.drive-lane{writing-mode:horizontal-tb;padding:6px 10px;height:26px}
+  .g4{grid-template-columns:1fr 1fr}.sticky{position:static}#toasts{bottom:84px}.hero{padding-top:20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<div id="toasts"></div>
+<script>
+const $=s=>document.querySelector(s),M=6e4,H=36e5,K="smartpark-apex-final-v5";
+const API_BASE=(location.protocol==="http:"||location.protocol==="https:")&&location.port==="8080"?"":"http://localhost:8080";
+let backendLive=false;
+
+const P={
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  ticket:'<path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 000-4z"/><path d="M14 6v12"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 21h4"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7h-4"/>',
+  swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  cov:'<path d="M3 13a9 9 0 0118 0zM12 13v6"/>',
+  acc:'<circle cx="12" cy="5" r="1.7"/><path d="M12 8v6h5l2 5M12 11H8M9 15a4 4 0 106 4"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 010 7"/>',
+  car:'<path d="M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2"/>',
+  home:'<path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+  wallet:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12h4"/>'
+};
+const I=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+
+const ZN={
+  R1:"Car Row 1 · Innovation Centre (C-01 to C-08)",
+  R2:"Car Row 2 · South Drive Lane (C-09 to C-16)"
+};
+const ZD={"Main Gate":{R1:1,R2:2},"Innovation Centre":{R1:1,R2:2},"Academic Block":{R1:2,R2:1}};
+
+let S, ui={v:"dash",f:{t:"4W",ev:0,cov:0,acc:0},w:{t:"4W",ev:0,cov:0,acc:0,dur:60},dest:"Main Gate",plate:"TS09AB1234",page:"land",seen:0,aptTab:"owner",aptHrs:2,aptPlate:"TS08EX9921",is3d:true,rot:-12};
+
+function save(eventNote=""){
+  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  if(backendLive){
+    fetch(API_BASE+"/api/state",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","X-SmartPark-Event":eventNote||"State updated"},
+      body:JSON.stringify(S)
+    }).catch(()=>{});
+  }
+}
+const load=()=>{try{const r=localStorage.getItem(K);return r?JSON.parse(r):null}catch(e){return null}};
+const now=()=>Date.now()+(S.off||0), me=()=>S.users.find(u=>u.id===ui.uid), sl=id=>S.slots.find(s=>s.id===id), nm=id=>(S.users.find(u=>u.id===id)||{n:"Guest"}).n;
+const tm=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}), dt=t=>new Date(t).toLocaleDateString([],{day:"numeric",month:"short"});
+const live=b=>b.st==="reserved"||b.st==="active", ov=(a,b,c,d)=>a<d&&c<b;
+
+function seed(){
+  const t=Date.now(), slots=[];
+  for(let i=1;i<=8;i++) slots.push({id:`C-${String(i).padStart(2,"0")}`,z:"R1",t:"4W",ev:i>=7?1:0,cov:1,acc:i<=2?1:0,blk:0});
+  for(let i=9;i<=16;i++) slots.push({id:`C-${String(i).padStart(2,"0")}`,z:"R2",t:"4W",ev:i>=15?1:0,cov:1,acc:i<=10?1:0,blk:0});
+  const bk=[]; let c=0;
+  const add=(sid,s,e,st,pl)=>bk.push({id:"b"+(++c),sid,uid:"x"+c,s:t+s*M,e:t+e*M,st,price:50+c*6,plate:pl||"TS09CD"+(1020+c*17),ts:t});
+  ["C-01","C-02","C-05","C-09","C-10","C-13"].forEach((s,i)=>add(s,-40+i*3,95+i*9,"active"));
+  ["C-04","C-12"].forEach(s=>add(s,25,150,"reserved"));
+
+  const apts=[
+    {id:"APT-01",flat:"A-204",ownerId:"u1",owner:"Aarav Sharma",t:"4W",shared:true,win:"09:00 AM – 06:00 PM",rate:30,rented:false,renter:"",renterPlate:"",hrs:0,earn:420},
+    {id:"APT-02",flat:"A-305",ownerId:"u2",owner:"Priya Reddy",t:"4W",shared:true,win:"10:00 AM – 05:00 PM",rate:25,rented:false,renter:"",renterPlate:"",hrs:0,earn:300},
+    {id:"APT-03",flat:"B-102",ownerId:"u1",owner:"Aarav Sharma",t:"2W",shared:false,win:"09:00 AM – 06:00 PM",rate:15,rented:false,renter:"",renterPlate:"",hrs:0,earn:135},
+    {id:"APT-04",flat:"B-401",ownerId:"x1",owner:"Sneha Nair",t:"4W",shared:true,win:"08:30 AM – 04:30 PM",rate:35,rented:true,renter:"Visitor",renterPlate:"TS07FK4412",hrs:2,earn:280},
+    {id:"APT-05",flat:"C-208",ownerId:"x2",owner:"Karthik Rao",t:"4W",shared:false,win:"06:00 PM – 11:00 PM",rate:40,rented:false,renter:"",renterPlate:"",hrs:0,earn:240},
+    {id:"APT-06",flat:"C-108",ownerId:"u2",owner:"Priya Reddy",t:"2W",shared:true,win:"09:00 AM – 07:00 PM",rate:15,rented:false,renter:"",renterPlate:"",hrs:0,earn:180}
+  ];
+
+  return {
+    slots, bk, wl:[], nt:[], apts, off:0, grace:15, seq:120,
+    users:[
+      {id:"u1",n:"Aarav Sharma",e:"aarav@iare.ac.in",p:"demo",r:"user"},
+      {id:"u2",n:"Priya Reddy",e:"priya@iare.ac.in",p:"demo",r:"user"},
+      {id:"a1",n:"Admin Operator",e:"admin@iare.ac.in",p:"admin",r:"admin"}
+    ],
+    hist:[8,5,4,4,6,12,25,48,72,85,78,70,66,68,72,76,82,88,70,52,38,26,16,10],
+    wk:[34,41,38,52,63,47,29]
+  };
+}
+
+const free=(id,s,e)=>!S.bk.some(b=>b.sid===id&&live(b)&&ov(b.s,b.e,s,e));
+const st=(x,s,e)=>{if(x.blk)return"blocked";const o=S.bk.filter(b=>b.sid===x.id&&live(b)&&ov(b.s,b.e,s,e));return!o.length?"free":o.some(b=>b.st==="active")?"occ":"res"};
+const nowSt=x=>{const n=now();if(x.blk)return"blocked";if(S.bk.some(b=>b.sid===x.id&&b.st==="active"&&b.s<=n&&b.e>n))return"occ";return S.bk.some(b=>b.sid===x.id&&live(b)&&ov(b.s,b.e,n,n+H))?"res":"free"};
+const match=(x,n)=>!x.blk&&x.t===n.t&&(!n.ev||x.ev)&&(!n.cov||x.cov)&&(!n.acc||x.acc);
+function price(x,s,e){const h=(e-s)/H,base=(x.t==="4W"?40:15)*h,add=((x.ev?25:0)+(x.cov?10:0))*h,same=S.slots.filter(y=>y.t===x.t&&!y.blk),d=same.filter(y=>st(y,s,e)!=="free").length/Math.max(1,same.length),mult=+(1+d*.6).toFixed(2),sur=(base+add)*(mult-1);return{h,base,add,d,mult,sur,tot:Math.round(base+add+sur)}}
+const nt=(uid,title,body,type="info",x={})=>S.nt.unshift({id:++S.seq,uid,title,body,type,ts:now(),read:0,...x});
+const cmp=(a,b)=>(a.acc?0:1)-(b.acc?0:1)||a.ts-b.ts;
+
+function makeBk(uid,sid,s,e,plate){
+  const b={id:"b"+(++S.seq),sid,uid,s,e,st:"reserved",price:price(sl(sid),s,e).tot,plate,ts:now()};
+  S.bk.push(b);
+  nt(uid,"Booking confirmed","Slot "+sid+", "+dt(s)+" "+tm(s)+"–"+tm(e)+". Check in within "+S.grace+" min.","ok");
+  return b;
+}
+function offer(sid,s,e){
+  const x=sl(sid); s=Math.max(s,now());
+  if(!x||x.blk||!free(sid,s,e))return null;
+  const w=S.wl.filter(w=>w.st==="waiting"&&match(x,w)&&e-s>=w.dur*M).sort(cmp)[0];
+  if(!w)return null;
+  w.st="offered"; w.o={sid,s,e,exp:now()+5*M};
+  nt(w.uid,"Slot "+sid+" is free for you","Available until "+tm(e)+". Claim within 5 minutes before it goes to the next person.","offer",{wid:w.id});
+  return w;
+}
+function end(b,stt){
+  const n=now(),oe=b.e,fs=Math.max(n,b.s); b.st=stt;
+  if(stt==="cancelled")b.price=0;
+  else if(n>b.s&&n<oe){b.price=Math.max(10,Math.round(b.price*(n-b.s)/(oe-b.s)));b.e=n}
+  return offer(b.sid,fs,oe);
+}
+function tick(){
+  let ch=0; const n=now();
+  S.bk.forEach(b=>{
+    if(b.st==="reserved"&&n>b.s+S.grace*M){b.st="expired";b.price=0;nt(b.uid,"Booking expired","No check-in within "+S.grace+" min, so slot "+b.sid+" was released.","warn");offer(b.sid,n,b.e);ch=1}
+    else if(b.st==="active"&&n>b.e){b.st="done";ch=1}
+    else if(b.st==="reserved"&&!b.rem&&b.s>n&&b.s-n<10*M){b.rem=1;nt(b.uid,"Arriving soon","Your slot "+b.sid+" starts in under 10 minutes.");ch=1}
+  });
+  S.wl.forEach(w=>{
+    if(w.st==="offered"&&n>w.o.exp){const o=w.o;w.st="lapsed";nt(w.uid,"Offer expired","Slot "+o.sid+" moved to the next person.","warn");offer(o.sid,o.s,o.e);ch=1}
+  });
+  if(ch){save("Auto-expiry tick");render()}
+}
+
+function toast(m,t){const d=document.createElement("div");d.className="ts "+(t||"");d.textContent=m;$("#toasts").append(d);setTimeout(()=>d.remove(),3800)}
+const err=m=>toast(m,"r");
+function qr(seedStr){let h=0;for(const c of seedStr)h=(h*31+c.charCodeAt(0))>>>0;let o="";const inb=(x,y)=>(x<7||x>=14)&&(y<7||y>=14)&&!(x>=14&&y>=14);for(let y=0;y<21;y++)for(let x=0;x<21;x++){let on;if(inb(x,y)){const a=x<7?x:x-14,b=y<7?y:y-14;on=a==0||a==6||b==0||b==6||(a>=2&&a<=4&&b>=2&&b<=4)}else{h=(h*1103515245+12345)>>>0;on=(h>>>16)&1}if(on)o+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}return`<svg viewBox="0 0 21 21" width="160" height="160" style="background:#fff;border-radius:12px;padding:10px;box-sizing:content-box" fill="#0a0f1c" shape-rendering="crispEdges">${o}</svg>`}
+function occNow(){const a=S.slots.filter(s=>!s.blk);return Math.round(a.filter(s=>nowSt(s)!=="free").length/Math.max(1,a.length)*100)}
+function predict(){const h0=new Date(now()).getHours(),dev=occNow()-S.hist[h0];return[...Array(12)].map((_,i)=>{const h=(h0+i)%24;return{h,v:Math.max(2,Math.min(98,Math.round(S.hist[h]+dev*Math.pow(.7,i))))}})}
+const bars=(v,l,pr)=>`<div class="bars">${v.map((x,i)=>`<div class="bar ${pr?"pr":""}" style="height:${Math.max(2,x)}%" title="${l[i]}: ${x}%"></div>`).join("")}</div><div class="bl">${l.map((x,i)=>`<span>${i%(l.length>12?3:1)?"":x}</span>`).join("")}</div>`;
+function win(){const s=new Date(ui.d+"T"+ui.s).getTime(),e=new Date(ui.d+"T"+ui.e).getTime();return[s,e]}
+function initWin(){const n=new Date(now()),p=x=>String(x).padStart(2,"0"),m=Math.ceil(n.getMinutes()/5)*5,s=new Date(n);s.setMinutes(m,0,0);let e=new Date(+s+2*H);if(e.getDate()!==s.getDate())e=new Date(new Date(s).setHours(23,59));ui.d=s.getFullYear()+"-"+p(s.getMonth()+1)+"-"+p(s.getDate());ui.s=p(s.getHours())+":"+p(s.getMinutes());ui.e=p(e.getHours())+":"+p(e.getMinutes())}
+const chips=o=>{const f=ui[o];return`<div class="row"><span class="ch on">${I("car",15)}Car (4W) Slots</span><span class="bd g">Bikes: Open Random Zone</span>${[["ev","EV charging","bolt"],["cov","Tree-Shaded / Covered","cov"],["acc","Accessible","acc"]].map(([k,l,i])=>`<button class="ch ${f[k]?"on":""}" data-a="chip" data-o="${o}" data-k="${k}">${I(i,15)}${l}</button>`).join("")}</div>`};
+const ico=x=>`<i>${x.ev?I("bolt",11):""}${x.cov?I("cov",11):""}${x.acc?I("acc",11):""}</i>`;
+
+/* Realistic 3D Interactive WebGL Campus Map (Double-tap to tilt/zoom, Drag to orbit/move) */
+let _lastMapFn=null, _lastMapRec=null;
+function map(fn,rec){
+  _lastMapFn=fn; _lastMapRec=rec;
+  const freeCount=S.slots.filter(s=>fn(s).k==="free").length;
+  return`<div class="map3d-shell" id="campus3d-wrap">
+    <div class="map3d-badge"><span class="pulse"></span> IARE Innovation Centre · ${freeCount}/${S.slots.length} Car Slots Free</div>
+    <canvas class="map3d-canvas" id="campus3d-canvas"></canvas>
+    <div class="map3d-tip" id="campus3d-tip"></div>
+    <div class="map3d-hint"><b>Drag</b> orbit & move · <b>Scroll / Pinch</b> zoom · <b>Double-tap</b> 3D tilt · <b>Tap</b> car slot</div>
+  </div>`;
+}
+
+const legend=`<div class="lg2"><span style="--c:var(--g)">Available</span><span style="--c:var(--r)">Occupied</span><span style="--c:var(--y)">Reserved</span><span style="--c:#3a4560">Blocked</span></div>`;
+const empty=(i,t,d,b="")=>`<div class="emp"><div class="si">${I(i,22)}</div><h3 style="color:var(--t)">${t}</h3><p style="margin:4px 0 14px">${d}</p>${b}</div>`;
+const SL={reserved:["y","Reserved"],active:["g","Checked in"],done:["","Completed"],released:["l","Released early"],cancelled:["r","Cancelled"],expired:["r","Expired"]};
+const V={};
+
+V.dash=u=>{
+  if(u.r==="admin")return V.adm();
+  const c={free:0,occ:0,res:0,blocked:0}; S.slots.forEach(s=>c[nowSt(s)]++);
+  const tot=S.slots.length-c.blocked, pr=predict(), best=pr.slice(1).sort((a,b)=>a.v-b.v)[0];
+  const stat=(l,v,k,i)=>`<div class="card stat"><div class="si ${k}">${I(i,20)}</div><div><span>${l}</span><b>${v}</b></div></div>`;
+  const mine=S.bk.filter(b=>b.uid===u.id&&live(b)).sort((a,b)=>a.s-b.s)[0];
+  const sharedCount=S.apts.filter(a=>a.shared&&!a.rented).length;
+  const U=(id,l)=>`<button class="btn s" data-a="as" data-id="${id}">${l}</button>`;
+  return`<div class="ph row sp"><div><h2>Good ${new Date(now()).getHours()<12?"morning":"day"}, ${u.n.split(" ")[0]}</h2><p class="mu">Live availability across IARE Campus Lot & Apartment P2P Exchange.</p></div><div class="row"><button class="btn s" data-a="go" data-v="apt">${I("home",15)}Apartment P2P (${sharedCount} free)</button><button class="btn s pri" data-a="go" data-v="book">${I("pin",15)}Book Campus Slot</button></div></div>
+  <div class="g4" style="margin-bottom:18px">${stat("Campus slots",tot,"","car")}${stat("Available now",c.free,"g","check")}${stat("Occupied",c.occ,"r","users")}${stat("P2P Shared",sharedCount,"l","home")}</div>
+  <div class="g2"><div class="card"><div class="row sp"><h3>IARE Campus Parking Map</h3><span class="bd g">${c.free} free</span></div>${legend}${map(s=>({k:nowSt(s)}))}</div>
+  <div class="col"><div class="card"><div class="row sp"><h3>Vacancy forecast</h3><span class="bd l">${I("spark",12)} AI model</span></div><p class="mu sm" style="margin:4px 0 14px">Expected occupancy, next 12 hours. Quietest: <b style="color:var(--t)">${String(best.h).padStart(2,"0")}:00</b> (${best.v}%).</p>${bars(pr.map(x=>x.v),pr.map(x=>x.h+"h"),1)}</div>
+  <div class="card"><h3>${mine?"Your next campus pass":"No upcoming booking"}</h3>${mine?`<p class="mu" style="margin:6px 0 12px">Slot <b style="color:var(--l)">${mine.sid}</b> · ${dt(mine.s)} ${tm(mine.s)}–${tm(mine.e)}</p><button class="btn" data-a="pass" data-id="${mine.id}">${I("qr",16)}Show QR pass</button>`:`<p class="mu" style="margin:6px 0 12px">Reserve a campus slot or share an idle apartment slot to earn ₹.</p><button class="btn s pri" data-a="go" data-v="book">Book a slot</button>`}</div></div></div>
+  <div class="card" style="margin-top:18px"><h3>Judge Demo Walkthrough · Switch Accounts Instantly</h3><div class="flow" style="margin-top:14px"><div><div class="si l">${I("pin")}</div><b>1. Aarav books B6 or shares APT-01</b><p class="mu sm">Book EV slot B6, check in via QR, or toggle Flat A-204 P2P sharing.</p><div style="margin-top:10px">${U("u1","Act as Aarav")}</div></div><div><div class="si y">${I("clock")}</div><b>2. Priya joins queue / books P2P</b><p class="mu sm">Join the EV waiting list or rent Aarav's idle paid apartment slot.</p><div style="margin-top:10px">${U("u2","Act as Priya")}</div></div><div><div class="si g">${I("swap")}</div><b>3. Release early / Admin control</b><p class="mu sm">Release early to notify Priya instantly, or inspect Admin analytics.</p><div style="margin-top:10px">${U("a1","Act as Admin")}</div></div></div></div>`;
+};
+
+V.book=u=>{
+  const[s,e]=win(), ok=e>s, fr=S.slots.filter(x=>match(x,ui.f)&&st(x,s,e)==="free"), rec=ui.rec, sel=ui.sel&&sl(ui.sel), p=sel&&ok?price(sel,s,e):null;
+  return`<div class="ph"><h2>Book an IARE Campus Slot</h2><p class="mu">Live availability mapped to your exact arrival and departure window.</p></div>
+  <div class="bk"><div class="card"><div class="col">${chips("f")}
+  <div class="row" style="align-items:end"><div style="flex:1;min-width:130px"><label class="f">Date</label><input type="date" value="${ui.d}" data-k="d" data-r="1"></div><div style="flex:1;min-width:100px"><label class="f">Arrival</label><input type="time" value="${ui.s}" data-k="s" data-r="1"></div><div style="flex:1;min-width:100px"><label class="f">Departure</label><input type="time" value="${ui.e}" data-k="e" data-r="1"></div><div style="flex:1;min-width:130px"><label class="f">Closest to</label><select data-k="dest">${Object.keys(ZD).map(d=>`<option ${d===ui.dest?"selected":""}>${d}</option>`).join("")}</select></div></div>
+  <div class="row sp"><span class="mu sm">${ok?fr.length+" matching slots free in this window":"Departure must be after arrival"}</span><button class="btn s" data-a="rec">${I("spark",15)}Smart pick</button></div></div>
+  <div style="margin-top:16px">${legend}${map(x=>({k:st(x,s,e),dim:!match(x,ui.f)}),rec)}</div></div>
+  <div class="card sticky"><h3>Reservation summary</h3>${sel&&p?`<div class="row" style="margin:12px 0"><div class="sb">${sel.id}</div><div><b>${ZN[sel.z]}</b><div class="mu sm">${dt(s)} · ${tm(s)}–${tm(e)} · ${p.h.toFixed(1)}h</div></div></div>
+  <div class="pw"><span class="mu">Base (${sel.t==="4W"?"₹40":"₹15"}/h)</span><span>₹${p.base.toFixed(0)}</span></div>
+  <div class="pw"><span class="mu">EV / shaded add-ons</span><span>₹${p.add.toFixed(0)}</span></div>
+  <div class="pw"><span class="mu">Demand surge ×${p.mult} (${Math.round(p.d*100)}% busy)</span><span>₹${p.sur.toFixed(0)}</span></div>
+  <div class="pw t"><span>Total</span><span>₹${p.tot}</span></div>
+  <label class="f" style="margin-top:12px">Vehicle number</label><input value="${ui.plate}" data-k="plate" maxlength="14">
+  <button class="btn pri lg" style="width:100%;margin-top:14px" data-a="book">Confirm reservation</button>
+  <p class="mu sm" style="margin-top:10px">Synced to Java OOP Backend · Overlap & duplicate checks active.</p>`
+  :fr.length||!ok?empty("pin","Select a campus slot","Tap any green bay on the IARE map, or click Smart pick."):empty("clock","No matching slot is free","Join the waiting list and get alerted the moment one opens.",`<button class="btn pri" data-a="tow">Join waiting list</button>`)}</div></div>`;
+};
+
+/* NEW: Apartment P2P Paid-Slot Sharing View */
+V.apt=u=>{
+  const totalEarn=S.apts.reduce((sum,a)=>sum+a.earn,0);
+  const sharedAvail=S.apts.filter(a=>a.shared&&!a.rented);
+  const activeRentals=S.apts.filter(a=>a.rented);
+  const stat=(l,v,k,i)=>`<div class="card stat"><div class="si ${k}">${I(i,20)}</div><div><span>${l}</span><b>${v}</b></div></div>`;
+
+  const ownerView=`<div class="g3">${S.apts.map(a=>`
+    <div class="apt-card ${a.rented?"rented":a.shared?"shared":""}">
+      <div class="row sp">
+        <div class="row"><div class="sb" style="width:44px;height:44px;font-size:13px">${a.id}</div><div><b>Flat ${a.flat}</b><div class="mu sm">${a.owner} · ${a.t==="4W"?"Car":"Bike"}</div></div></div>
+        <button class="sw ${a.shared?"on":""}" data-a="apttog" data-id="${a.id}" title="Toggle P2P sharing"></button>
+      </div>
+      <div class="row sp">
+        <span class="bd ${a.rented?"y":a.shared?"g":""}">${a.rented?"Rented ("+a.renterPlate+")":a.shared?"Available to Rent":"Owner Using"}</span>
+        <b style="color:var(--l)">Earned: ₹${a.earn}</b>
+      </div>
+      <div class="col" style="gap:8px">
+        <div><label class="f">Idle Time Window</label>
+          <select data-a="aptwin" data-id="${a.id}" onchange="A.aptwin(this)">
+            ${["08:30 AM – 04:30 PM","09:00 AM – 06:00 PM","10:00 AM – 05:00 PM","06:00 PM – 11:00 PM"].map(w=>`<option ${a.win===w?"selected":""}>${w}</option>`).join("")}
+          </select>
+        </div>
+        <div class="row sp">
+          <div style="flex:1"><label class="f">Hourly Rate (₹/hr)</label>
+            <input type="number" min="10" max="150" value="${a.rate}" onchange="A.aptrate(this)" data-id="${a.id}">
+          </div>
+          ${a.rented?`<button class="btn s d" style="margin-top:18px" data-a="aptend" data-id="${a.id}">End Rental</button>`:""}
+        </div>
+      </div>
+    </div>`).join("")}</div>`;
+
+  const visitorView=`<div class="card" style="margin-bottom:16px"><div class="row" style="align-items:end">
+    <div style="flex:1;min-width:160px"><label class="f">Visitor Vehicle Plate</label><input value="${ui.aptPlate}" data-k="aptPlate" maxlength="14"></div>
+    <div style="width:160px"><label class="f">Duration</label><select data-k="aptHrs" data-r="1">${[1,2,3,4,5,6].map(h=>`<option value="${h}" ${ui.aptHrs==h?"selected":""}>${h} hour${h>1?"s":""}</option>`).join("")}</select></div>
+    <div class="mu sm" style="flex:1">100% of your rental fee goes directly to the resident who pays monthly for this slot.</div>
+  </div></div>
+  <div class="g3">${S.apts.filter(a=>a.shared).map(a=>`
+    <div class="apt-card ${a.rented?"rented":"shared"}">
+      <div class="row sp">
+        <div><b>${a.id} · Flat ${a.flat}</b><div class="mu sm">Owner: ${a.owner} · ${a.t==="4W"?"Car (4W)":"Bike (2W)"}</div></div>
+        <span class="bd ${a.rented?"y":"g"}">${a.rented?"Rented":"Open"}</span>
+      </div>
+      <div class="mu sm">${I("clock",13)} Window: <b style="color:var(--t)">${a.win}</b></div>
+      <div class="pw" style="padding:4px 0"><span class="mu">Rate × ${ui.aptHrs}h</span><b style="color:var(--l)">₹${a.rate*ui.aptHrs} (₹${a.rate}/hr)</b></div>
+      ${a.rented
+        ?`<div class="row sp"><span class="mu sm">Parked: ${a.renterPlate}</span><button class="btn s d" data-a="aptend" data-id="${a.id}">Exit / Release</button></div>`
+        :`<button class="btn pri" data-a="aptbook" data-id="${a.id}">Book Slot · ₹${a.rate*ui.aptHrs}</button>`}
+    </div>`).join("") || empty("home","No shared apartment slots right now","Switch to Owner View and toggle a paid slot as available.")}</div>`;
+
+  return`<div class="ph row sp"><div><h2>Apartment P2P Paid-Slot Exchange</h2><p class="mu">Residents who pay monthly for a parking slot can list it when away and earn money back.</p></div>
+    <div class="row"><button class="ch ${ui.aptTab==="owner"?"on":""}" data-a="apttab" data-v="owner">${I("home",15)}Resident Owner View</button><button class="ch ${ui.aptTab==="visitor"?"on":""}" data-a="apttab" data-v="visitor">${I("car",15)}Visitor Booking View (${sharedAvail.length})</button></div></div>
+  <div class="g4" style="margin-bottom:18px">${stat("Paid Apt Slots",S.apts.length,"","home")}${stat("Shared & Free",sharedAvail.length,"g","check")}${stat("Active Rentals",activeRentals.length,"y","clock")}${stat("Owner Earnings","₹"+totalEarn,"l","wallet")}</div>
+  ${ui.aptTab==="owner"?ownerView:visitorView}`;
+};
+
+V.my=u=>{
+  const l=S.bk.filter(b=>b.uid===u.id).sort((a,b)=>b.s-a.s);
+  if(!l.length)return`<div class="ph"><h2>My bookings</h2></div><div class="card">${empty("ticket","No bookings yet","Your reservations and digital QR passes will appear here.",`<button class="btn pri" data-a="go" data-v="book">Book a slot</button>`)}</div>`;
+  return`<div class="ph"><h2>My bookings</h2><p class="mu">Check in with QR, reschedule, or release unused time to the Smart Slot Exchange.</p></div>
+  <div class="col">${l.map(b=>{const[k,t]=SL[b.st],rem=Math.round((b.e-now())/M);return`<div class="card bkc"><div class="sb">${b.sid}</div><div style="flex:1;min-width:180px"><div class="row"><b>${dt(b.s)} · ${tm(b.s)}–${tm(b.e)}</b><span class="bd ${k}">${t}</span></div><div class="mu sm">${b.plate} · ₹${b.price}${b.st==="active"?` · ${Math.max(0,rem)} min left`:""}</div></div><div class="row">${b.st==="reserved"?`<button class="btn s pri" data-a="pass" data-id="${b.id}">${I("qr",15)}Check in</button><button class="btn s" data-a="resch" data-id="${b.id}">+30 min</button><button class="btn s d" data-a="cancel" data-id="${b.id}">Cancel</button>`:""}${b.st==="active"?`<button class="btn s" data-a="pass" data-id="${b.id}">${I("qr",15)}Check out</button><button class="btn s pri" data-a="rel" data-id="${b.id}">${I("swap",15)}Release early</button>`:""}${b.st==="reserved"||b.st==="active"?"":`<button class="btn s" data-a="pass" data-id="${b.id}">View pass</button>`}</div></div>`}).join("")}</div>`;
+};
+
+V.wl=u=>{
+  const pos=w=>S.wl.filter(x=>x.st==="waiting"&&x.t===w.t).sort(cmp).findIndex(x=>x.id===w.id)+1;
+  const mine=S.wl.filter(w=>w.uid===u.id&&(w.st==="waiting"||w.st==="offered"));
+  const q=S.wl.filter(w=>w.st==="waiting"||w.st==="offered").sort(cmp);
+  return`<div class="ph"><h2>Waiting list & Smart Slot Exchange</h2><p class="mu">Accessible needs are prioritized first, followed by FIFO order with automatic 5-minute claim holds.</p></div>
+  <div class="g2"><div class="col">
+  ${mine.map(w=>w.st==="offered"?`<div class="card" style="border-color:var(--l)"><div class="row"><div class="si l">${I("bell",20)}</div><div style="flex:1"><h3>Slot ${w.o.sid} is ready for you</h3><p class="mu sm">Free until ${tm(w.o.e)} · offer expires ${tm(w.o.exp)}</p></div></div><div class="row" style="margin-top:14px"><button class="btn pri" data-a="claim" data-id="${w.id}">Claim slot ${w.o.sid}</button><button class="btn" data-a="decl" data-id="${w.id}">Pass</button></div></div>`:`<div class="card"><div class="row sp"><div><h3>You are #${pos(w)} in the queue</h3><p class="mu sm">${w.t==="4W"?"Car":"Bike"}${w.ev?" · EV":""}${w.cov?" · Shaded":""}${w.acc?" · Accessible":""} · ${w.dur} min</p></div><button class="btn s d" data-a="leave" data-id="${w.id}">Leave queue</button></div></div>`).join("")}
+  ${mine.length?"":`<div class="card"><h3>Join the queue</h3><p class="mu sm" style="margin:4px 0 14px">We automatically match you as soon as someone leaves early or cancels.</p>${chips("w")}<label class="f" style="margin-top:14px">Time needed</label><select data-k="wdur">${[30,60,120].map(d=>`<option value="${d}" ${ui.w.dur===d?"selected":""}>${d} minutes</option>`).join("")}</select><button class="btn pri" style="margin-top:14px" data-a="join">Join waiting list</button></div>`}
+  <div class="card"><h3>How Smart Exchange works</h3><div class="flow" style="margin-top:12px"><div><div class="si y">${I("swap")}</div><b>Release</b><p class="mu sm">A driver exits early or cancels.</p></div><div><div class="si l">${I("bell")}</div><b>Notify</b><p class="mu sm">Top match gets a 5-minute hold.</p></div><div><div class="si g">${I("check")}</div><b>Claim</b><p class="mu sm">One tap books remaining time.</p></div></div></div></div>
+  <div class="card"><h3>Live queue</h3>${q.length?q.map(w=>`<div class="nti"><div class="av">${nm(w.uid)[0]}</div><div style="flex:1"><b>${w.uid===u.id?"You":nm(w.uid).split(" ")[0]}</b><div class="mu sm">${w.t==="4W"?"Car":"Bike"}${w.ev?" · EV":""}${w.acc?" · Accessible":""} · ${w.dur} min</div></div><div>${w.acc?`<span class="bd y">Priority</span> `:""}<span class="bd ${w.st==="offered"?"l":""}">${w.st==="offered"?"Offered":"#"+pos(w)}</span></div></div>`).join(""):empty("users","Queue is currently empty","When slots fill up, waiting drivers appear here.")}</div></div>`;
+};
+
+const NI={ok:["g","check"],warn:["r","clock"],offer:["l","swap"],info:["","bell"]};
+const nlist=(l,n)=>l.slice(0,n).map(x=>{const w=x.wid&&S.wl.find(w=>w.id===x.wid&&w.st==="offered");return`<div class="nti"><div class="si ${NI[x.type][0]}" style="width:36px;height:36px">${I(NI[x.type][1],16)}</div><div style="flex:1"><b>${x.title}</b>${x.read?"":` <span class="bd l">New</span>`}<div class="mu sm">${x.body}</div><div class="mu sm">${tm(x.ts)}</div>${w?`<button class="btn s pri" style="margin-top:8px" data-a="claim" data-id="${w.id}">Claim slot ${w.o.sid}</button>`:""}</div></div>`}).join("");
+
+V.nt=u=>{const l=S.nt.filter(n=>n.uid===u.id);return`<div class="ph row sp"><div><h2>Notifications</h2><p class="mu">Confirmations, reminders, and slot alerts.</p></div><button class="btn s" data-a="readall">Mark all read</button></div><div class="card">${l.length?nlist(l,50):empty("bell","All caught up","Booking and queue alerts appear here.")}</div>`};
+
+V.adm=()=>{
+  const c={free:0,occ:0,res:0,blocked:0}; S.slots.forEach(s=>c[nowSt(s)]++);
+  const rev=S.bk.filter(b=>b.st!=="cancelled"&&b.st!=="expired").reduce((a,b)=>a+b.price,0)+S.apts.reduce((a,b)=>a+b.earn,0);
+  const stat=(l,v,k,i)=>`<div class="card stat"><div class="si ${k}">${I(i,20)}</div><div><span>${l}</span><b>${v}</b></div></div>`;
+  return`<div class="ph"><h2>Operations overview</h2><p class="mu">Live campus & P2P status, users, and hackathon demo controls.</p></div>
+  <div class="g4" style="margin-bottom:18px">${stat("Occupancy now",occNow()+"%","r","chart")}${stat("Available",c.free,"g","check")}${stat("Active bookings",S.bk.filter(live).length,"y","ticket")}${stat("Total Revenue","₹"+rev,"l","spark")}</div>
+  <div class="g2"><div class="card"><h3>Registered Users</h3><div class="ov"><table class="tbl"><tr><th>Name</th><th>Email</th><th>Role</th><th>Bookings</th></tr>${S.users.map(u=>`<tr><td>${u.n}</td><td class="mu">${u.e}</td><td><span class="bd ${u.r==="admin"?"l":""}">${u.r}</span></td><td>${S.bk.filter(b=>b.uid===u.id).length}</td></tr>`).join("")}</table></div></div>
+  <div class="card col"><h3>System controls</h3><div><label class="f">Check-in grace period (minutes)</label><div class="row"><input type="number" min="1" max="120" id="gr" value="${S.grace}" style="width:90px"><button class="btn s" data-a="grace">Save</button></div></div>
+  <div><button class="btn" data-a="adv">${I("clock",16)}Advance clock +20 min</button><p class="mu sm" style="margin-top:6px">Demo tool: triggers auto-expiry of no-show bookings.</p></div>
+  <button class="btn d" data-a="reset">Reset demo data</button></div></div>`;
+};
+
+V.slots=()=>`<div class="ph"><h2>Manage Campus Slots</h2><p class="mu">Add, toggle features, block, or delete parking bays.</p></div>
+<div class="card" style="margin-bottom:18px"><div class="row" style="align-items:end"><div><label class="f">Zone</label><select id="az">${["R1","R2"].map(z=>`<option>${z}</option>`).join("")}</select></div><div><label class="f">Type</label><select id="at"><option value="4W">Car (4W)</option><option value="2W">Bike (2W)</option></select></div><label class="ch"><input type="checkbox" id="ae" style="width:auto"> EV</label><label class="ch"><input type="checkbox" id="ac" style="width:auto"> Shaded</label><label class="ch"><input type="checkbox" id="aa" style="width:auto"> Accessible</label><button class="btn pri" data-a="add">${I("plus",16)}Add slot</button></div></div>
+<div class="card ov"><table class="tbl"><tr><th>Slot</th><th>Type</th><th>Features</th><th>Now</th><th></th></tr>${S.slots.map(x=>{const k=nowSt(x);return`<tr><td><b>${x.id}</b></td><td><button class="ch" data-a="tog" data-id="${x.id}" data-k="t">${x.t==="4W"?"Car":"Bike"}</button></td><td><div class="row">${[["ev","EV"],["cov","Shaded"],["acc","Access"]].map(([f,l])=>`<button class="ch ${x[f]?"on":""}" data-a="tog" data-id="${x.id}" data-k="${f}">${l}</button>`).join("")}</div></td><td><span class="bd ${{free:"g",occ:"r",res:"y",blocked:""}[k]}">${{free:"Available",occ:"Occupied",res:"Reserved",blocked:"Blocked"}[k]}</span></td><td><div class="row"><button class="btn s" data-a="blk" data-id="${x.id}">${x.blk?"Unblock":"Block"}</button><button class="btn s d" data-a="del" data-id="${x.id}">Delete</button></div></td></tr>`}).join("")}</table></div>`;
+
+V.ana=()=>{
+  const rv={}; S.bk.filter(b=>b.st!=="cancelled"&&b.st!=="expired").forEach(b=>{const z=(sl(b.sid)||{z:"?"}).z;rv[z]=(rv[z]||0)+b.price});
+  const mx=Math.max(1,...Object.values(rv)), pk=S.hist.indexOf(Math.max(...S.hist)), pr=predict(), d=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], wm=Math.max(...S.wk);
+  return`<div class="ph"><h2>Analytics</h2><p class="mu">Occupancy trends, AI vacancy prediction, and revenue by zone.</p></div>
+  <div class="g2"><div class="card"><div class="row sp"><h3>Hourly occupancy</h3><span class="bd">Sample history</span></div><p class="mu sm" style="margin:4px 0 14px">Peak hour: <b style="color:var(--t)">${pk}:00</b> at ${S.hist[pk]}%</p>${bars(S.hist,[...Array(24).keys()].map(h=>h+"h"))}</div>
+  <div class="card"><div class="row sp"><h3>Predicted, next 12h</h3><span class="bd l">Live model</span></div><p class="mu sm" style="margin:4px 0 14px">Baseline plus live occupancy deviation.</p>${bars(pr.map(x=>x.v),pr.map(x=>x.h+"h"),1)}</div>
+  <div class="card"><div class="row sp"><h3>Weekly booking trend</h3><span class="bd">Sample data</span></div><div style="margin-top:14px">${bars(S.wk.map(x=>x/wm*100),d)}</div></div>
+  <div class="card"><h3>Revenue by zone</h3><div class="col" style="margin-top:14px">${Object.keys(rv).sort().map(z=>`<div><div class="row sp sm"><span>${ZN[z]||z}</span><b>₹${rv[z]}</b></div><div style="height:8px;border-radius:5px;background:rgba(255,255,255,.06);margin-top:5px"><div style="height:100%;width:${rv[z]/mx*100}%;border-radius:5px;background:var(--l)"></div></div></div>`).join("")}</div></div></div>`;
+};
+
+const NAV={
+  user:[["dash","Dashboard","grid"],["book","Campus Map","pin"],["apt","Apartment P2P","home"],["my","My Bookings","ticket"],["wl","Waiting List","clock"],["nt","Alerts","bell"]],
+  admin:[["dash","Overview","grid"],["slots","Campus Slots","pin"],["apt","Apartment P2P","home"],["ana","Analytics","chart"]]
+};
+
+function land(){
+  const cells=[...Array(24)].map((_,i)=>`<div style="animation-delay:-${(i*1.7)%7}s"></div>`).join("");
+  return`<nav class="nav2"><div class="logo" style="padding:0"><div class="lm">P</div>SmartPark <span class="bd l" style="font-weight:600">Team Apex</span></div><div class="row"><span class="bd ${backendLive?"g":""}">${backendLive?'<span class="pulse"></span> Java OOP Backend':'Local Demo Mode'}</span><button class="btn" data-a="auth">Sign in</button><button class="btn pri" data-a="demo" data-id="u1">Launch Demo</button></div></nav>
+  <section class="hero"><div><span class="bd l">IARE Campus Lot · Apartment P2P Exchange</span><h1>Find Your Slot. Save Your Time.</h1><p>Reserve campus parking on a live aerial bay map, share your idle paid apartment slot to earn ₹, and check in with an animated QR pass.</p><div class="row" style="margin-top:26px"><button class="btn pri lg" data-a="demo" data-id="u1">Open Live Dashboard</button><button class="btn lg" data-a="auth">Sign in / Switch Role</button></div></div>
+  <div class="card" style="padding:0"><div class="row sp" style="padding:16px 22px 0"><b>IARE Campus · Aerial Grid</b><span class="bd g">Live telemetry</span></div><div class="lot">${cells}</div><div class="lg2" style="padding:0 22px 18px;margin:0"><span style="--c:var(--g)">Available</span><span style="--c:var(--r)">Occupied</span><span style="--c:var(--y)">Reserved</span></div></div></section>
+  <section class="sec"><div class="g3">${[
+    ["pin","IARE Aerial Bay Map","Modeled directly on our college parking layout with concrete lanes, terracotta bays, and tree-shaded zones."],
+    ["home","Apartment P2P Sharing","Pay monthly for an apartment slot? Toggle it open when you're away and earn ₹ per hour from visitors."],
+    ["swap","Smart Slot Exchange","Release early and the next waiting driver gets a 5-minute priority hold automatically."],
+    ["qr","QR Check-in & Auto-Expiry","Instant digital pass with no-show grace period protection."],
+    ["spark","AI Vacancy Forecast","12-hour occupancy prediction so you know the quietest arrival time."],
+    ["shield","Pure Java OOP Backend","Zero-dependency Java HttpServer + ArrayList OOP architecture with live browser sync."]
+  ].map(([i,t,d])=>`<div class="card"><div class="si l" style="margin-bottom:12px">${I(i,20)}</div><h3>${t}</h3><p class="mu" style="margin-top:4px">${d}</p></div>`).join("")}</div></section>
+  <footer class="foot"><span>SmartPark · Team Apex (Baipothu Meghanadham · Duvari Prameela · Shivesh Bisht · Arja Nikhil)</span><span>IARE · ACSE01 Java OOP Hackathon</span></footer>`;
+}
+
+function auth(){
+  return`<div class="auth"><div class="logo" style="justify-content:center"><div class="lm">P</div>SmartPark</div>
+  <div class="card col"><h3>${ui.reg?"Create account":"Sign in"}</h3>${ui.reg?`<div><label class="f">Full name</label><input id="rn"></div>`:""}<div><label class="f">Email</label><input id="em" type="email" value="${ui.reg?"":"aarav@iare.ac.in"}"></div><div><label class="f">Password</label><input id="pw" type="password" value="${ui.reg?"":"demo"}"></div><button class="btn pri lg" data-a="${ui.reg?"reg":"login"}">${ui.reg?"Create account":"Sign in"}</button><button class="btn" data-a="swreg">${ui.reg?"I have an account":"Create an account"}</button></div>
+  <div class="card" style="margin-top:14px"><b>1-Tap Demo Accounts</b><p class="mu sm" style="margin:2px 0 10px">Instant access for hackathon judges.</p><div class="row"><button class="btn s pri" data-a="demo" data-id="u1">Aarav · User</button><button class="btn s" data-a="demo" data-id="u2">Priya · User</button><button class="btn s" data-a="demo" data-id="a1">Admin</button></div></div>
+  <button class="btn s" style="margin:14px auto;display:flex" data-a="home">Back to landing page</button></div>`;
+}
+
+function modal(){
+  if(!ui.modal)return""; const b=S.bk.find(x=>x.id===ui.modal.id); if(!b)return"";
+  return`<div class="mo" data-a="mclose"><div class="card md">${ui.modal.fresh?`<div class="tk">${I("check",28)}</div><h3>Reservation confirmed</h3>`:`<h3>Digital parking pass</h3>`}${qr(b.id)}<div><b style="font-size:20px;color:var(--l)">Slot ${b.sid}</b><div class="mu sm">${dt(b.s)} · ${tm(b.s)}–${tm(b.e)} · ${b.plate}</div></div>${b.st==="reserved"?`<button class="btn pri" style="width:100%" data-a="scan" data-id="${b.id}">Simulate QR scan: Check in</button>`:b.st==="active"?`<button class="btn pri" style="width:100%" data-a="scan" data-id="${b.id}">Simulate QR scan: Check out</button>`:`<span class="bd ${SL[b.st][0]}">${SL[b.st][1]}</span>`}<button class="btn s" data-a="mclose">Close</button></div></div>`;
+}
+
+function render(){
+  const u=me(), app=$("#app");
+  if(!u){app.innerHTML=ui.page==="auth"?auth():land();return}
+  S.nt.filter(n=>n.uid===u.id&&n.id>ui.seen).reverse().forEach(n=>toast(n.title)); ui.seen=S.seq;
+  const nav=NAV[u.r], cur=nav.find(n=>n[0]===ui.v)?ui.v:"dash", un=S.nt.filter(n=>n.uid===u.id&&!n.read).length, tt=nav.find(n=>n[0]===cur)[1];
+  app.innerHTML=`<div class="shell ${ui.side===0?"c":""}">
+    <aside>
+      <div class="logo"><div class="lm">P</div><span class="lbl">SmartPark</span></div>
+      ${nav.map(n=>`<button class="nv ${n[0]===cur?"on":""}" data-a="go" data-v="${n[0]}">${I(n[2])}<span class="lbl">${n[1]}</span></button>`).join("")}
+      <div style="flex:1"></div>
+      <div class="lbl" style="padding:8px 12px;font-size:11px;color:var(--m)">Team Apex · IARE ACSE01</div>
+      <button class="nv" data-a="out">${I("logout")}<span class="lbl">Sign out</span></button>
+    </aside>
+    <main>
+      <header class="top">
+        <button class="ib" data-a="side" aria-label="Toggle sidebar">${I("menu")}</button>
+        <b style="flex:1">${tt}</b>
+        <span class="bd ${backendLive?"g":""}" title="Java HttpServer connection status">${backendLive?'<span class="pulse"></span> Java Backend · Live':'Local Demo Mode'}</span>
+        <div style="position:relative"><button class="ib" data-a="bell" aria-label="Notifications">${I("bell")}${un?`<span class="dot">${un}</span>`:""}</button>${ui.bell?`<div class="card bell"><div class="row sp"><b>Notifications</b><button class="btn s" data-a="readall">Mark read</button></div>${nlist(S.nt.filter(n=>n.uid===u.id),5)||empty("bell","Nothing yet","Alerts appear here.")}</div>`:""}</div>
+        <div class="row" style="gap:8px"><div class="av">${u.n[0]}</div><div class="lbl" style="line-height:1.2"><b class="sm">${u.n}</b><div class="mu sm">${u.r}</div></div></div>
+      </header>
+      <div class="content">${ui.load?`<div class="col"><div class="sk" style="height:40px;width:40%"></div><div class="g4"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="sk" style="height:260px"></div></div>`:V[cur](u)}</div>
+    </main>
+  </div>
+  <nav class="tabbar">${nav.slice(0,5).map(n=>`<button class="${n[0]===cur?"on":""}" data-a="go" data-v="${n[0]}">${I(n[2],19)}${n[1].split(" ")[0]}</button>`).join("")}</nav>${modal()}`;
+  if($("#campus3d-canvas")) requestAnimationFrame(mountCampus3D);
+}
+
+function go(v){ui.v=v;ui.bell=0;ui.load=1;render();setTimeout(()=>{ui.load=0;render()},220)}
+function login(id){ui.uid=id;try{sessionStorage.setItem("sp-u",id)}catch(e){}ui.seen=S.seq;ui.bell=0;ui.modal=null;go("dash")}
+
+const A={
+  go:e=>go(e.dataset.v), tog3d:()=>{ui.is3d=!ui.is3d;render()}, side:()=>{ui.side=ui.side===0?1:0;render()}, bell:()=>{ui.bell=!ui.bell;render()},
+  auth:()=>{ui.page="auth";render()}, home:()=>{ui.page="land";render()}, swreg:()=>{ui.reg=!ui.reg;render()},
+  demo:e=>login(e.dataset.id), as:e=>login(e.dataset.id),
+  out:()=>{ui.uid=null;ui.page="land";try{sessionStorage.removeItem("sp-u")}catch(e){}render()},
+  login:()=>{const u=S.users.find(x=>x.e===$("#em").value.trim().toLowerCase()&&x.p===$("#pw").value);u?login(u.id):err("Invalid email or password. Use a demo account below.")},
+  reg:()=>{const n=$("#rn").value.trim(),e=$("#em").value.trim().toLowerCase(),p=$("#pw").value;if(n.length<2)return err("Enter your full name");if(!/^\S+@\S+\.\S+$/.test(e))return err("Enter a valid email");if(p.length<4)return err("Password needs 4+ characters");if(S.users.some(x=>x.e===e))return err("Email already registered");const u={id:"u"+(++S.seq),n,e,p,r:"user"};S.users.push(u);save("New user registered: "+n);login(u.id)},
+  chip:e=>{const o=ui[e.dataset.o],k=e.dataset.k;if(k==="t")o.t=e.dataset.v;else o[k]=o[k]?0:1;ui.sel=null;ui.rec=null;render()},
+  pick:e=>{if(ui.v!=="book"){go("book");return}const[s,en]=win(),x=sl(e.dataset.id),k=st(x,s,en);if(k!=="free")return err("Slot "+x.id+" is "+(k==="blocked"?"blocked":"taken")+" for this window.");if(!match(x,ui.f))return err("Slot "+x.id+" does not match your selected filters.");ui.sel=x.id;render()},
+  rec:()=>{const[s,e]=win();if(!(e>s))return err("Departure must be after arrival");const c=S.slots.filter(x=>match(x,ui.f)&&st(x,s,e)==="free");if(!c.length){ui.sel=null;ui.rec=null;render();return err("No matching slot is free. Join the waiting list!")}const x=c.map(y=>({y,sc:ZD[ui.dest][y.z]*10+price(y,s,e).tot/10+((y.ev&&!ui.f.ev)||(y.acc&&!ui.f.acc)?15:0)})).sort((a,b)=>a.sc-b.sc)[0].y;ui.rec=ui.sel=x.id;render();toast("Smart pick: "+x.id+", closest to "+ui.dest)},
+  book:()=>{const u=me(),[s,e]=win(),x=ui.sel&&sl(ui.sel);if(!x)return err("Select a slot first");if(!(e>s))return err("Departure must be after arrival");if(s<now()-5*M)return err("Arrival time is in the past");if(e-s<30*M||e-s>12*H)return err("Duration must be 30 min to 12 hours");if(!/^[A-Za-z0-9 -]{4,14}$/.test(ui.plate.trim()))return err("Enter a valid vehicle plate");if(!free(x.id,s,e)||x.blk)return err("That slot was just taken.");if(S.bk.some(b=>b.uid===u.id&&live(b)&&ov(b.s,b.e,s,e)))return err("You already have a booking in this window");const b=makeBk(u.id,x.id,s,e,ui.plate.trim().toUpperCase());ui.sel=ui.rec=null;ui.modal={id:b.id,fresh:1};save("Booked "+x.id+" for "+b.plate);render()},
+  pass:e=>{ui.modal={id:e.dataset.id};render()},
+  mclose:e=>{if(e.classList.contains("mo")&&window.__t!==e)return;ui.modal=null;render()},
+  scan:e=>{const b=S.bk.find(x=>x.id===e.dataset.id);if(b.st==="reserved"){if(now()<b.s-15*M)return err("Check-in opens 15 min before arrival");b.st="active";nt(b.uid,"Checked in","Slot "+b.sid+" active until "+tm(b.e)+".","ok");toast("Checked in to "+b.sid);save("Checked in "+b.sid)}else if(b.st==="active"){const w=end(b,"done");nt(b.uid,"Checked out","Billed ₹"+b.price+" for time used.","ok");toast(w?"Checked out. Next in queue notified!":"Checked out");save("Checked out "+b.sid)}ui.modal=null;render()},
+  rel:e=>{const b=S.bk.find(x=>x.id===e.dataset.id),r=Math.round((b.e-now())/M),w=end(b,"released");nt(b.uid,"Slot released early","Shared "+Math.max(0,r)+" min. Billed ₹"+b.price+".","ok");toast(w?"Released! "+nm(w.uid).split(" ")[0]+" was notified instantly.":"Released back to campus pool.");save("Early release "+b.sid);render()},
+  cancel:e=>{const b=S.bk.find(x=>x.id===e.dataset.id),w=end(b,"cancelled");nt(b.uid,"Booking cancelled","Slot "+b.sid+" released.","warn");toast("Booking cancelled"+(w?". Next in queue notified.":""));save("Cancelled "+b.sid);render()},
+  resch:e=>{const b=S.bk.find(x=>x.id===e.dataset.id),s=b.s+30*M,en=b.e+30*M;b.st="x";const ok=free(b.sid,s,en);b.st="reserved";if(!ok)return err("Slot "+b.sid+" is booked right after your window.");b.s=s;b.e=en;b.rem=0;nt(b.uid,"Rescheduled","Now "+tm(s)+"–"+tm(en)+".","ok");toast("Rescheduled +30 min");save("Rescheduled "+b.sid);render()},
+  tow:()=>{ui.w={...ui.f,dur:60};go("wl")},
+  join:()=>{const u=me(),w=ui.w,n=now();if(S.wl.some(x=>x.uid===u.id&&(x.st==="waiting"||x.st==="offered")))return err("Already in queue");if(S.slots.some(x=>match(x,w)&&st(x,n,n+w.dur*M)==="free"))return err("A matching slot is free right now — book it directly!");S.wl.push({id:++S.seq,uid:u.id,t:w.t,ev:w.ev,cov:w.cov,acc:w.acc,dur:w.dur,ts:n,st:"waiting"});nt(u.id,"Joined waiting list","We will alert you when a matching slot opens.");save("Joined waitlist: "+u.n);render()},
+  leave:e=>{S.wl.find(x=>x.id==e.dataset.id).st="left";save("Left waitlist");render()},
+  claim:e=>{const w=S.wl.find(x=>x.id==e.dataset.id);if(!w||w.st!=="offered")return err("Offer no longer available");const o=w.o,s=Math.max(o.s,now());if(now()>o.exp)return err("Offer expired");if(!free(o.sid,s,o.e))return err("Slot already taken");const b=makeBk(w.uid,o.sid,s,o.e,ui.plate);w.st="claimed";ui.bell=0;ui.modal={id:b.id,fresh:1};save("Claimed waitlist slot "+o.sid);render()},
+  decl:e=>{const w=S.wl.find(x=>x.id==e.dataset.id),o=w.o;w.st="lapsed";offer(o.sid,o.s,o.e);save("Declined waitlist offer");render()},
+  readall:()=>{S.nt.forEach(n=>{if(n.uid===ui.uid)n.read=1});save();render()},
+  grace:()=>{const v=+$("#gr").value;if(!(v>=1&&v<=120))return err("Enter 1–120 min");S.grace=v;save("Grace set to "+v);toast("Grace period: "+v+" min")},
+  adv:()=>{S.off+=20*M;toast("Clock advanced +20 min");tick();save("Clock advanced +20m");render()},
+  reset:()=>{S=seed();save("Demo reset");ui.uid=null;ui.page="land";toast("Demo data reset");render()},
+  add:()=>{const z=$("#az").value,n=Math.max(0,...S.slots.filter(s=>s.z===z).map(s=>+s.id.slice(1)))+1;S.slots.push({id:z+n,z,t:$("#at").value,ev:+$("#ae").checked,cov:+$("#ac").checked,acc:+$("#aa").checked,blk:0});toast("Added slot "+z+n);save("Added slot "+z+n);render()},
+  tog:e=>{const x=sl(e.dataset.id),k=e.dataset.k;if(k==="t")x.t=x.t==="4W"?"2W":"4W";else x[k]=x[k]?0:1;save("Updated slot "+x.id);render()},
+  blk:e=>{const x=sl(e.dataset.id);if(!x.blk&&S.bk.some(b=>b.sid===x.id&&live(b)))return err("Cancel live bookings first.");x.blk=x.blk?0:1;save("Toggled block "+x.id);render()},
+  del:e=>{const x=sl(e.dataset.id);if(S.bk.some(b=>b.sid===x.id&&live(b)))return err("Cancel live bookings first.");S.slots=S.slots.filter(s=>s!==x);save("Deleted slot "+x.id);render()},
+  /* Apartment P2P Actions */
+  apttab:e=>{ui.aptTab=e.dataset.v;render()},
+  apttog:e=>{const a=S.apts.find(x=>x.id===e.dataset.id);if(a.rented&&a.shared)return err("Cannot unshare while a visitor is parked.");a.shared=!a.shared;toast(a.shared?a.id+" listed for P2P sharing at ₹"+a.rate+"/hr":a.id+" switched back to Owner Use");save("Apt "+a.id+" shared="+a.shared);render()},
+  aptwin:el=>{const a=S.apts.find(x=>x.id===el.dataset.id);a.win=el.value;save("Apt "+a.id+" window="+a.win);toast("Updated window for "+a.id)},
+  aptrate:el=>{const a=S.apts.find(x=>x.id===el.dataset.id),r=+el.value;if(r<10||r>150)return err("Rate must be ₹10–₹150");a.rate=r;save("Apt "+a.id+" rate="+r);render()},
+  aptbook:e=>{const a=S.apts.find(x=>x.id===e.dataset.id),pl=ui.aptPlate.trim().toUpperCase(),h=+ui.aptHrs||2;if(pl.length<4)return err("Enter a valid visitor vehicle plate");const cost=a.rate*h;a.rented=true;a.renter=me().n;a.renterPlate=pl;a.hrs=h;a.earn+=cost;nt(me().id,"Apartment slot booked",a.id+" (Flat "+a.flat+") booked for "+h+"h · ₹"+cost,"ok");toast("Booked "+a.id+"! Owner earned ₹"+cost);save("Apt booked "+a.id+" ₹"+cost);render()},
+  aptend:e=>{const a=S.apts.find(x=>x.id===e.dataset.id);a.rented=false;a.renter="";a.renterPlate="";a.hrs=0;toast("Rental ended for "+a.id+" — slot is open again");save("Apt rental ended "+a.id);render()}
+};
+
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.tagName==="SELECT")return;if(el.dataset.a==="mclose")window.__t=e.target;if(el.dataset.a!=="bell"&&ui.bell&&!el.closest(".bell")){ui.bell=0}A[el.dataset.a](el)});
+document.addEventListener("change",e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(k==="wdur")ui.w.dur=+t.value;else ui[k]=t.value;if(k==="d"||k==="s"||k==="e"){ui.sel=ui.rec=null}if(t.dataset.r)render()});
+window.addEventListener("storage",e=>{if(e.key===K&&e.newValue){S=JSON.parse(e.newValue);render()}});
+
+
+/* ============================================================
+ *  REALISTIC 3D CAMPUS PARKING ENGINE (Three.js WebGL)
+ *  - Matches IARE sketch: West/East College Roads, Horizontal Access Lanes,
+ *    North Open Bike Zone (random 3D bikes + trees), Car Row 1 & Row 2 (C-01..C-16),
+ *    Innovation Centre glass facade, realistic sculpted 3D cars with headlights/taillights/wheels
+ *  - Natural Gestures: Drag to orbit, Right-drag/2-finger to pan, Scroll/Pinch to zoom,
+ *    Double-tap/Double-click to toggle 3D tilt or focus slot, Single tap to book/select
+ * ============================================================ */
+const CamState = {
+  theta: -0.32,      // horizontal angle
+  phi: 0.88,         // vertical tilt (0.14 = top-down, 0.88 = rich 3D view)
+  radius: 25.5,      // zoom distance
+  tx: 0, tz: 0.4,    // pan target
+  tTheta: -0.32, tPhi: 0.88, tRadius: 25.5, tTx: 0, tTz: 0.4,
+  is3DMode: true
+};
+
+let _3d = { animId: null, renderer: null, scene: null, camera: null, hitMeshes: [], carGroups: {}, slotBorders: {}, beacon: null };
+
+function makeBrickTexture(){
+  const c=document.createElement("canvas"); c.width=256; c.height=256;
+  const x=c.getContext("2d");
+  x.fillStyle="#7c362e"; x.fillRect(0,0,256,256);
+  const rows=16, cols=8, rw=256/cols, rh=256/rows;
+  for(let r=0;r<rows;r++){
+    for(let col=0;col<cols;col++){
+      const off=(r%2)*rw*0.5;
+      const shade=Math.floor(Math.random()*22)-11;
+      x.fillStyle=`rgb(${145+shade},${66+Math.floor(shade*0.5)},${58+Math.floor(shade*0.5)})`;
+      x.fillRect((col*rw+off)%256+1, r*rh+1, rw-2, rh-2);
+    }
+  }
+  const tex=new THREE.CanvasTexture(c);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(6,2);
+  return tex;
+}
+
+function makeAsphaltTexture(){
+  const c=document.createElement("canvas"); c.width=128; c.height=128;
+  const x=c.getContext("2d");
+  x.fillStyle="#1d2433"; x.fillRect(0,0,128,128);
+  for(let i=0;i<600;i++){
+    const v=26+Math.floor(Math.random()*20);
+    x.fillStyle=`rgb(${v},${v+5},${v+14})`;
+    x.fillRect(Math.random()*128,Math.random()*128,2,2);
+  }
+  const tex=new THREE.CanvasTexture(c);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(4,12);
+  return tex;
+}
+
+function makeLabelTexture(text, sub, color){
+  const c=document.createElement("canvas"); c.width=256; c.height=128;
+  const x=c.getContext("2d");
+  x.clearRect(0,0,256,128);
+  x.font="800 54px Inter,system-ui,sans-serif";
+  x.textAlign="center"; x.textBaseline="middle";
+  x.fillStyle=color; x.fillText(text,128,54);
+  if(sub){
+    x.font="600 22px Inter,system-ui,sans-serif";
+    x.fillStyle="rgba(232,237,247,0.75)";
+    x.fillText(sub,128,100);
+  }
+  const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t;
+}
+
+function buildRealisticCar(colorHex, isReserved){
+  const g=new THREE.Group();
+  const bodyMat=new THREE.MeshStandardMaterial({color:colorHex, roughness:0.24, metalness:0.58});
+  const glassMat=new THREE.MeshStandardMaterial({color:0x0c1424, roughness:0.12, metalness:0.85});
+  const tireMat=new THREE.MeshStandardMaterial({color:0x111318, roughness:0.85, metalness:0.1});
+  const rimMat=new THREE.MeshStandardMaterial({color:0xcbd5e1, roughness:0.25, metalness:0.9});
+  const headMat=new THREE.MeshBasicMaterial({color:0xfef9c3});
+  const tailMat=new THREE.MeshBasicMaterial({color:0xff2a44});
+
+  // Lower chassis
+  const base=new THREE.Mesh(new THREE.BoxGeometry(1.18,0.34,2.38), bodyMat);
+  base.position.y=0.29; base.castShadow=true; base.receiveShadow=true; g.add(base);
+
+  // Sculpted hood taper
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.12,0.72), bodyMat);
+  hood.position.set(0,0.48,0.74); hood.rotation.x=0.1; hood.castShadow=true; g.add(hood);
+
+  // Cabin / greenhouse
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.02,0.34,1.16), glassMat);
+  cabin.position.set(0,0.61,-0.08); cabin.castShadow=true; g.add(cabin);
+
+  // Roof cap
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(0.96,0.06,0.92), bodyMat);
+  roof.position.set(0,0.79,-0.1); g.add(roof);
+
+  // 4 Wheels with alloy rims
+  const wGeo=new THREE.CylinderGeometry(0.2,0.2,0.16,14); wGeo.rotateZ(Math.PI/2);
+  const rGeo=new THREE.CylinderGeometry(0.11,0.11,0.17,10); rGeo.rotateZ(Math.PI/2);
+  [[-0.58,0.2,0.72],[0.58,0.2,0.72],[-0.58,0.2,-0.72],[0.58,0.2,-0.72]].forEach(([wx,wy,wz])=>{
+    const w=new THREE.Mesh(wGeo,tireMat); w.position.set(wx,wy,wz); w.castShadow=true; g.add(w);
+    const r=new THREE.Mesh(rGeo,rimMat); r.position.set(wx,wy,wz); g.add(r);
+  });
+
+  // Headlights (front +Z) & Taillights (rear -Z)
+  [-0.4,0.4].forEach(lx=>{
+    const hl=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.09,0.05), headMat);
+    hl.position.set(lx,0.34,1.19); g.add(hl);
+    const tl=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.08,0.05), tailMat);
+    tl.position.set(lx,0.35,-1.19); g.add(tl);
+  });
+
+  if(isReserved){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(0.85,0.96,24), new THREE.MeshBasicMaterial({color:0xffc23d,side:THREE.DoubleSide,transparent:true,opacity:0.55}));
+    ring.rotation.x=-Math.PI/2; ring.position.y=0.04; g.add(ring);
+  }
+  return g;
+}
+
+function buildBike3D(colorHex){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.32,0.86), new THREE.MeshStandardMaterial({color:colorHex,roughness:0.35,metalness:0.5}));
+  body.position.y=0.3; body.castShadow=true; g.add(body);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.1,0.38), new THREE.MeshStandardMaterial({color:0x111827,roughness:0.9}));
+  seat.position.set(0,0.48,-0.1); g.add(seat);
+  const wGeo=new THREE.CylinderGeometry(0.15,0.15,0.09,10); wGeo.rotateZ(Math.PI/2);
+  const wMat=new THREE.MeshStandardMaterial({color:0x0f172a,roughness:0.85});
+  [0.34,-0.34].forEach(wz=>{const w=new THREE.Mesh(wGeo,wMat);w.position.set(0,0.16,wz);g.add(w)});
+  return g;
+}
+
+function buildTree3D(scale=1){
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.1*scale,0.15*scale,0.9*scale,7), new THREE.MeshStandardMaterial({color:0x4a3525,roughness:0.9}));
+  trunk.position.y=0.45*scale; trunk.castShadow=true; g.add(trunk);
+  const fMat1=new THREE.MeshStandardMaterial({color:0x15803d,roughness:0.8});
+  const fMat2=new THREE.MeshStandardMaterial({color:0x22c55e,roughness:0.75});
+  const c1=new THREE.Mesh(new THREE.DodecahedronGeometry(0.68*scale,1), fMat1);
+  c1.position.set(0,1.15*scale,0); c1.scale.y=0.72; c1.castShadow=true; g.add(c1);
+  const c2=new THREE.Mesh(new THREE.DodecahedronGeometry(0.46*scale,1), fMat2);
+  c2.position.set(0.22*scale,1.35*scale,0.14*scale); c2.scale.y=0.7; g.add(c2);
+  return g;
+}
+
+function mountCampus3D(){
+  const wrap=$("#campus3d-wrap"), canvas=$("#campus3d-canvas"), tip=$("#campus3d-tip");
+  if(!wrap || !canvas) return;
+  if(_3d.animId){cancelAnimationFrame(_3d.animId); _3d.animId=null;}
+  if(_3d.renderer){try{_3d.renderer.dispose();}catch(e){}}
+
+  if(typeof THREE==="undefined"){
+    wrap.innerHTML='<div class="emp" style="padding:80px 20px"><h3>3D Engine Loading…</h3><p class="mu sm">Connect to internet once to load Three.js WebGL.</p></div>';
+    return;
+  }
+
+  const W=wrap.clientWidth||640, Ht=wrap.clientHeight||440;
+  const renderer=new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.setSize(W, Ht, false);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.18;
+
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x070b16);
+  scene.fog=new THREE.FogExp2(0x070b16, 0.014);
+
+  const camera=new THREE.PerspectiveCamera(42, W/Ht, 0.5, 140);
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0x9fb8e8, 0.72));
+  const hemi=new THREE.HemisphereLight(0xdbeafe, 0x162238, 0.65);
+  scene.add(hemi);
+  const sun=new THREE.DirectionalLight(0xfff7ed, 1.35);
+  sun.position.set(16, 26, 14);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);
+  sun.shadow.camera.left=-22; sun.shadow.camera.right=22;
+  sun.shadow.camera.top=18; sun.shadow.camera.bottom=-18;
+  sun.shadow.bias=-0.0005;
+  scene.add(sun);
+
+  const brickTex=makeBrickTexture(), asphaltTex=makeAsphaltTexture();
+
+  // Base campus ground
+  const ground=new THREE.Mesh(
+    new THREE.PlaneGeometry(90,90),
+    new THREE.MeshStandardMaterial({color:0x0b1222, roughness:0.95})
+  );
+  ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+
+  // Main campus concrete pad
+  const pad=new THREE.Mesh(
+    new THREE.BoxGeometry(26, 0.16, 21),
+    new THREE.MeshStandardMaterial({color:0x151e30, roughness:0.9})
+  );
+  pad.position.set(0, 0.04, 0); pad.receiveShadow=true; scene.add(pad);
+
+  // Vertical West & East College Roads (matching blue lines in sketch)
+  const roadMat=new THREE.MeshStandardMaterial({map:asphaltTex, roughness:0.86, metalness:0.08});
+  const dashMat=new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:0.75});
+  [-11.2, 11.2].forEach(rx=>{
+    const r=new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.19, 20.8), roadMat);
+    r.position.set(rx, 0.05, 0); r.receiveShadow=true; scene.add(r);
+    for(let z=-8.5;z<=8.5;z+=2.2){
+      const d=new THREE.Mesh(new THREE.PlaneGeometry(0.14,1.1), dashMat);
+      d.rotation.x=-Math.PI/2; d.position.set(rx, 0.16, z); scene.add(d);
+    }
+  });
+
+  // Horizontal College Access Roads (between Bike Zone -> Row 1 -> Row 2)
+  [-2.1, 3.8].forEach(rz=>{
+    const hr=new THREE.Mesh(new THREE.BoxGeometry(19.6, 0.19, 2.2), roadMat);
+    hr.position.set(0, 0.05, rz); hr.receiveShadow=true; scene.add(hr);
+    for(let x=-8.2;x<=8.2;x+=2.2){
+      const d=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.12), dashMat);
+      d.rotation.x=-Math.PI/2; d.position.set(x, 0.16, rz); scene.add(d);
+    }
+  });
+
+  // Innovation Centre Architectural Building Facade (East side)
+  const bldg=new THREE.Mesh(
+    new THREE.BoxGeometry(3.4, 4.2, 14),
+    new THREE.MeshStandardMaterial({color:0x17253d, roughness:0.45, metalness:0.4})
+  );
+  bldg.position.set(14.8, 2.1, 1.5); bldg.castShadow=true; bldg.receiveShadow=true; scene.add(bldg);
+  const winStrip=new THREE.Mesh(
+    new THREE.PlaneGeometry(13.2, 1.8),
+    new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:0.22})
+  );
+  winStrip.rotation.y=-Math.PI/2; winStrip.position.set(13.08, 2.3, 1.5); scene.add(winStrip);
+
+  // TOP (NORTH): OPEN RANDOM BIKE PARKING ZONE (z = -6.5)
+  const bikePad=new THREE.Mesh(
+    new THREE.BoxGeometry(18.6, 0.19, 5.4),
+    new THREE.MeshStandardMaterial({color:0x162825, roughness:0.9})
+  );
+  bikePad.position.set(0, 0.05, -6.4); bikePad.receiveShadow=true; scene.add(bikePad);
+
+  const bikeLbl=new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2,1.6),
+    new THREE.MeshBasicMaterial({map:makeLabelTexture("OPEN BIKE ZONE","Random 2W Parking · No Booking","#34e08a"), transparent:true})
+  );
+  bikeLbl.rotation.x=-Math.PI/2; bikeLbl.position.set(0, 0.17, -8.1); scene.add(bikeLbl);
+
+  // Randomly parked 3D bikes in the North Open Zone
+  const bikeColors=[0x38bdf8,0x60a5fa,0xe2e8f0,0xf97316,0x94a3b8,0x34d399];
+  const bikeCoords=[[-6.8,-5.8,0.2],[-5.4,-6.3,-0.3],[-3.6,-5.5,0.4],[-1.8,-6.5,-0.15],[0.4,-5.9,0.28],[2.2,-6.4,-0.25],[4.1,-5.6,0.18],[6.2,-6.1,-0.35],[-4.4,-7.0,0.1],[3.1,-7.1,-0.2]];
+  bikeCoords.forEach(([bx,bz,rot],i)=>{
+    const bk=buildBike3D(bikeColors[i%bikeColors.length]);
+    bk.position.set(bx, 0.14, bz); bk.rotation.y=rot; scene.add(bk);
+  });
+
+  // Lush 3D Perimeter & Shade Trees (matching aerial photo)
+  [[-8.5,-9.4,1.0],[-4.5,-9.5,1.1],[0,-9.5,1.05],[4.5,-9.5,1.1],[8.5,-9.4,1.0],
+   [-8.6,-3.8,0.9],[0,-3.8,0.95],[8.6,-3.8,0.9],
+   [-8.5,9.5,1.15],[-4.8,9.6,1.05],[-1.2,9.5,1.1],[2.4,9.6,1.0],[6.0,9.5,1.1],[8.8,9.4,1.0]].forEach(([tx,tz,sc])=>{
+    const tr=buildTree3D(sc); tr.position.set(tx, 0.12, tz); scene.add(tr);
+  });
+
+  // Terracotta Paved Car Bays: Row 1 (z = 0.85) & Row 2 (z = 6.75)
+  const bayMat=new THREE.MeshStandardMaterial({map:brickTex, roughness:0.88});
+  [0.85, 6.75].forEach(bz=>{
+    const bay=new THREE.Mesh(new THREE.BoxGeometry(18.6, 0.2, 3.3), bayMat);
+    bay.position.set(0, 0.06, bz); bay.receiveShadow=true; scene.add(bay);
+  });
+
+  // Build Individually Clickable 3D Car Slots (C-01..C-08 in Row 1, C-09..C-16 in Row 2)
+  const hitMeshes=[], lineMat=new THREE.MeshBasicMaterial({color:0xf8fafc, transparent:true, opacity:0.65});
+  const bumperMat=new THREE.MeshStandardMaterial({color:0x94a3b8, roughness:0.7});
+  const fn=_lastMapFn || (s=>({k:nowSt(s)}));
+
+  S.slots.forEach((s, idx)=>{
+    const isRow1=(s.z==="R1");
+    const colIdx=isRow1 ? S.slots.filter(x=>x.z==="R1").indexOf(s) : S.slots.filter(x=>x.z==="R2").indexOf(s);
+    const sx = -7.7 + colIdx * 2.2;
+    const sz = isRow1 ? 0.85 : 6.75;
+    const k=fn(s);
+    const isSel=(ui.sel===s.id);
+
+    // Painted white bay divider lines
+    const div=new THREE.Mesh(new THREE.PlaneGeometry(0.08, 3.0), lineMat);
+    div.rotation.x=-Math.PI/2; div.position.set(sx-1.1, 0.17, sz); scene.add(div);
+    if(colIdx===7){
+      const divR=new THREE.Mesh(new THREE.PlaneGeometry(0.08, 3.0), lineMat);
+      divR.rotation.x=-Math.PI/2; divR.position.set(sx+1.1, 0.17, sz); scene.add(divR);
+    }
+
+    // Concrete wheel-stop bumper
+    const bump=new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.16), bumperMat);
+    bump.position.set(sx, 0.2, sz + (isRow1 ? -1.25 : 1.25)); scene.add(bump);
+
+    // Interactive slot pad (for raycasting + availability glow)
+    const statusColor = isSel ? 0xc6ff3d : k.k==="free" ? 0x34e08a : k.k==="occ" ? 0xff5d6c : k.k==="res" ? 0xffc23d : 0x475569;
+    const padOpacity = isSel ? 0.42 : k.dim ? 0.05 : k.k==="free" ? 0.24 : 0.18;
+    const slotPad=new THREE.Mesh(
+      new THREE.PlaneGeometry(1.96, 2.9),
+      new THREE.MeshBasicMaterial({color:statusColor, transparent:true, opacity:padOpacity})
+    );
+    slotPad.rotation.x=-Math.PI/2; slotPad.position.set(sx, 0.175, sz);
+    slotPad.userData={slotId:s.id, status:k.k, sx, sz};
+    scene.add(slotPad);
+    hitMeshes.push(slotPad);
+
+    // Painted slot number label on bay floor
+    const lblHex = isSel ? "#c6ff3d" : k.k==="free" ? "#6ee7b7" : k.k==="occ" ? "#fda4af" : "#fde68a";
+    const lbl=new THREE.Mesh(
+      new THREE.PlaneGeometry(1.5, 0.75),
+      new THREE.MeshBasicMaterial({map:makeLabelTexture(s.id, s.ev?"EV":"", lblHex), transparent:true, opacity:k.dim?0.25:0.95})
+    );
+    lbl.rotation.x=-Math.PI/2; lbl.position.set(sx, 0.18, sz + (isRow1 ? 1.05 : -1.05));
+    scene.add(lbl);
+
+    // Realistic 3D Car if Occupied (Red) or Reserved (Amber)
+    if(k.k==="occ" || k.k==="res"){
+      const car=buildRealisticCar(k.k==="occ" ? 0xdc2626 : 0xeab308, k.k==="res");
+      car.position.set(sx, 0.16, sz);
+      car.rotation.y = isRow1 ? 0 : Math.PI;
+      car.userData={slotId:s.id, status:k.k, sx, sz};
+      scene.add(car);
+    }
+
+    // Electric-lime vertical selection frame if selected
+    if(isSel){
+      const edges=new THREE.EdgesGeometry(new THREE.BoxGeometry(2.02, 0.35, 2.96));
+      const wire=new THREE.LineSegments(edges, new THREE.LineBasicMaterial({color:0xc6ff3d}));
+      wire.position.set(sx, 0.34, sz); scene.add(wire);
+    }
+  });
+
+  // Smooth Camera Orbit / Pan / Zoom / Double-Tap Controller
+  const raycaster=new THREE.Raycaster(), mouse=new THREE.Vector2();
+  let dragging=false, panMode=false, moved=0, lx=0, ly=0, lastTap=0, pinchDist=0;
+
+  function getHit(clientX, clientY){
+    const r=canvas.getBoundingClientRect();
+    mouse.x=((clientX-r.left)/r.width)*2-1;
+    mouse.y=-((clientY-r.top)/r.height)*2+1;
+    raycaster.setFromCamera(mouse, camera);
+    const hits=raycaster.intersectObjects(hitMeshes, false);
+    return hits.length ? hits[0].object.userData : null;
+  }
+
+  function handleDoubleTap(clientX, clientY){
+    const hit=getHit(clientX, clientY);
+    if(hit){
+      // Smooth fly-in focus on tapped slot in rich 3D angle
+      CamState.tTx=hit.sx*0.65; CamState.tTz=hit.sz*0.65;
+      CamState.tPhi=0.82; CamState.tRadius=14.5; CamState.is3DMode=true;
+    }else{
+      // Toggle smoothly between 3D tilted view & overhead top-down view
+      CamState.is3DMode=!CamState.is3DMode;
+      CamState.tPhi = CamState.is3DMode ? 0.88 : 0.14;
+      CamState.tRadius = CamState.is3DMode ? 25.5 : 27.5;
+      CamState.tTx=0; CamState.tTz=0.4;
+    }
+  }
+
+  canvas.addEventListener("pointerdown", e=>{
+    dragging=true; moved=0; lx=e.clientX; ly=e.clientY;
+    panMode=(e.button===2 || e.shiftKey);
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", e=>{
+    if(dragging){
+      const dx=e.clientX-lx, dy=e.clientY-ly;
+      moved+=Math.hypot(dx,dy); lx=e.clientX; ly=e.clientY;
+      if(panMode){
+        CamState.tTx=Math.max(-10,Math.min(10,CamState.tTx - dx*0.035));
+        CamState.tTz=Math.max(-10,Math.min(10,CamState.tTz - dy*0.035));
+      }else{
+        CamState.tTheta -= dx*0.008;
+        CamState.tPhi = Math.max(0.12, Math.min(1.22, CamState.tPhi - dy*0.006));
+      }
+      tip.style.display="none";
+    }else{
+      const hit=getHit(e.clientX, e.clientY);
+      if(hit){
+        const r=wrap.getBoundingClientRect();
+        const stTxt=hit.status==="free"?"Available · Tap to select":hit.status==="occ"?"Occupied (Red Car)":"Reserved (Amber Car)";
+        tip.innerHTML=`<b style="color:var(--l)">${hit.slotId}</b> · ${stTxt}`;
+        tip.style.left=(e.clientX-r.left)+"px"; tip.style.top=(e.clientY-r.top)+"px";
+        tip.style.display="block"; canvas.style.cursor="pointer";
+      }else{
+        tip.style.display="none"; canvas.style.cursor="grab";
+      }
+    }
+  });
+
+  canvas.addEventListener("pointerup", e=>{
+    dragging=false;
+    if(moved<7){
+      const tNow=Date.now();
+      if(tNow - lastTap < 310){
+        lastTap=0;
+        handleDoubleTap(e.clientX, e.clientY);
+        return;
+      }
+      lastTap=tNow;
+      const hit=getHit(e.clientX, e.clientY);
+      if(hit){
+        A.pick({dataset:{id:hit.slotId}});
+      }
+    }
+  });
+
+  canvas.addEventListener("contextmenu", e=>e.preventDefault());
+  canvas.addEventListener("wheel", e=>{
+    e.preventDefault();
+    CamState.tRadius=Math.max(10, Math.min(42, CamState.tRadius + e.deltaY*0.02));
+  }, {passive:false});
+
+  // Two-finger pinch zoom for mobile
+  canvas.addEventListener("touchstart", e=>{
+    if(e.touches.length===2){
+      pinchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+    }
+  }, {passive:true});
+  canvas.addEventListener("touchmove", e=>{
+    if(e.touches.length===2){
+      const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+      CamState.tRadius=Math.max(10, Math.min(42, CamState.tRadius + (pinchDist-d)*0.05));
+      pinchDist=d;
+    }
+  }, {passive:true});
+
+  function animate(){
+    _3d.animId=requestAnimationFrame(animate);
+    // Smooth damping
+    CamState.theta += (CamState.tTheta - CamState.theta)*0.12;
+    CamState.phi   += (CamState.tPhi   - CamState.phi)*0.12;
+    CamState.radius+= (CamState.tRadius- CamState.radius)*0.12;
+    CamState.tx    += (CamState.tTx    - CamState.tx)*0.12;
+    CamState.tz    += (CamState.tTz    - CamState.tz)*0.12;
+
+    camera.position.set(
+      CamState.tx + CamState.radius * Math.sin(CamState.phi) * Math.sin(CamState.theta),
+      CamState.radius * Math.cos(CamState.phi),
+      CamState.tz + CamState.radius * Math.sin(CamState.phi) * Math.cos(CamState.theta)
+    );
+    camera.lookAt(CamState.tx, 0.2, CamState.tz);
+    renderer.render(scene, camera);
+  }
+  _3d.renderer=renderer; _3d.scene=scene; _3d.camera=camera;
+  animate();
+}
+
+async function boot(){
+  S=load()||seed();
+  try{
+    const hr=await fetch(API_BASE+"/api/health");
+    if(hr.ok){
+      backendLive=true;
+      const sr=await fetch(API_BASE+"/api/state");
+      const data=await sr.json();
+      if(data&&!data.empty&&data.slots){S=data;}
+      else{save("Initial state synced from browser");}
+    }
+  }catch(e){backendLive=false;}
+  try{ui.uid=sessionStorage.getItem("sp-u")}catch(e){}
+  if(ui.uid&&!me())ui.uid=null;
+  ui.seen=S.seq; initWin(); render(); tick(); setInterval(tick,4000);
+}
+boot();
+</script>
+</body>
+</html>
