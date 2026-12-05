@@ -230,7 +230,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:f
 <script>
 const $=s=>document.querySelector(s),M=6e4,H=36e5,K="smartpark-apex-final-v6";
 const API_BASE=(location.protocol==="http:"||location.protocol==="https:")&&location.port==="8080"?"":"http://localhost:8080";
-let backendLive=false;
+let backendLive=false, dbInfo={engine:"Browser LocalStorage (Demo)",file:"localStorage",bytes:0,lastSaved:"Just now"}, serverLogs=[];
 
 const P={
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -254,7 +254,8 @@ const P={
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 010 7"/>',
   car:'<path d="M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2"/>',
   home:'<path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
-  wallet:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12h4"/>'
+  wallet:'<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12h4"/>',
+  db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>'
 };
 const I=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
 
@@ -267,13 +268,21 @@ const ZD={"Main Gate":{R1:1,R2:2},"Innovation Centre":{R1:1,R2:2},"Academic Bloc
 let S, ui={v:"dash",f:{t:"4W",ev:0,cov:0,acc:0},w:{t:"4W",ev:0,cov:0,acc:0,dur:60},dest:"Main Gate",plate:"TS09AB1234",page:"land",seen:0,aptTab:"owner",aptHrs:2,aptPlate:"TS08EX9921",is3d:true,rot:-12};
 
 function save(eventNote=""){
-  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+  if(!S.logs) S.logs=[];
+  if(eventNote){
+    S.logs.unshift("["+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+"] "+eventNote);
+    if(S.logs.length>80) S.logs.pop();
+  }
+  const raw=JSON.stringify(S);
+  try{localStorage.setItem(K,raw)}catch(e){}
+  dbInfo.bytes=raw.length;
+  dbInfo.lastSaved=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   if(backendLive){
     fetch(API_BASE+"/api/state",{
       method:"POST",
       headers:{"Content-Type":"application/json","X-SmartPark-Event":eventNote||"State updated"},
-      body:JSON.stringify(S)
-    }).catch(()=>{});
+      body:raw
+    }).then(r=>r.json()).then(d=>{if(d&&d.dbBytes)dbInfo.bytes=d.dbBytes;}).catch(()=>{});
   }
 }
 const load=()=>{try{const r=localStorage.getItem(K);return r?JSON.parse(r):null}catch(e){return null}};
@@ -527,12 +536,79 @@ V.adm=()=>{
   const c={free:0,occ:0,res:0,blocked:0}; S.slots.forEach(s=>c[nowSt(s)]++);
   const rev=S.bk.filter(b=>b.st!=="cancelled"&&b.st!=="expired").reduce((a,b)=>a+b.price,0)+S.apts.reduce((a,b)=>a+b.earn,0);
   const stat=(l,v,k,i)=>`<div class="card stat"><div class="si ${k}">${I(i,20)}</div><div><span>${l}</span><b>${v}</b></div></div>`;
-  return`<div class="ph"><h2>Operations overview</h2><p class="mu">Live campus & P2P status, users, and hackathon demo controls.</p></div>
-  <div class="g4" style="margin-bottom:18px">${stat("Occupancy now",occNow()+"%","r","chart")}${stat("Available",c.free,"g","check")}${stat("Active bookings",S.bk.filter(live).length,"y","ticket")}${stat("Total Revenue","₹"+rev,"l","spark")}</div>
-  <div class="g2"><div class="card"><h3>Registered Users</h3><div class="ov"><table class="tbl"><tr><th>Name</th><th>Email</th><th>Role</th><th>Bookings</th></tr>${S.users.map(u=>`<tr><td>${u.n}</td><td class="mu">${u.e}</td><td><span class="bd ${u.r==="admin"?"l":""}">${u.r}</span></td><td>${S.bk.filter(b=>b.uid===u.id).length}</td></tr>`).join("")}</table></div></div>
-  <div class="card col"><h3>System controls</h3><div><label class="f">Check-in grace period (minutes)</label><div class="row"><input type="number" min="1" max="120" id="gr" value="${S.grace}" style="width:90px"><button class="btn s" data-a="grace">Save</button></div></div>
-  <div><button class="btn" data-a="adv">${I("clock",16)}Advance clock +20 min</button><p class="mu sm" style="margin-top:6px">Demo tool: triggers auto-expiry of no-show bookings.</p></div>
-  <button class="btn d" data-a="reset">Reset demo data</button></div></div>`;
+  const kb=(Math.max(dbInfo.bytes, JSON.stringify(S).length)/1024).toFixed(1);
+  return`<div class="ph row sp"><div><h2>Admin Control Panel</h2><p class="mu">Manage users, campus bookings, persistent database, and system settings.</p></div>
+    <div class="row"><button class="btn s" data-a="expcsv">Export Bookings CSV</button><button class="btn s pri" data-a="expdb">${I("db",14)}Backup Database (JSON)</button></div></div>
+  <div class="g4" style="margin-bottom:18px">${stat("Occupancy now",occNow()+"%","r","chart")}${stat("Free Car Slots",c.free,"g","check")}${stat("Active Bookings",S.bk.filter(live).length,"y","ticket")}${stat("P2P + EV Revenue","₹"+rev,"l","spark")}</div>
+  <div class="g2">
+    <div class="card col">
+      <div class="row sp"><h3>User Management (${S.users.length})</h3><span class="bd l">Role-Based Access</span></div>
+      <div class="row" style="align-items:end">
+        <div style="flex:1;min-width:120px"><label class="f">Name</label><input id="nu-n" placeholder="Student / Faculty name"></div>
+        <div style="flex:1;min-width:140px"><label class="f">Email</label><input id="nu-e" placeholder="name@iare.ac.in"></div>
+        <div style="width:100px"><label class="f">Role</label><select id="nu-r"><option value="user">user</option><option value="admin">admin</option></select></div>
+        <button class="btn s pri" data-a="addusr">${I("plus",14)}Add</button>
+      </div>
+      <div class="ov"><table class="tbl"><tr><th>Name</th><th>Email</th><th>Role</th><th>Bookings</th><th></th></tr>${S.users.map(u=>`<tr><td><b>${u.n}</b></td><td class="mu">${u.e}</td><td><span class="bd ${u.r==="admin"?"l":""}">${u.r}</span></td><td>${S.bk.filter(b=>b.uid===u.id).length}</td><td>${u.id!=="a1"?`<button class="btn s d" data-a="delusr" data-id="${u.id}">Remove</button>`:""}</td></tr>`).join("")}</table></div>
+    </div>
+    <div class="col">
+      <div class="card col">
+        <div class="row sp"><h3>Persistent Database</h3><span class="bd ${backendLive?"g":"y"}">${backendLive?"smartpark_db.json":"localStorage"}</span></div>
+        <div class="pw"><span class="mu">Storage Engine</span><b>${backendLive?"Java Disk DB + Audit Log":"Browser LocalStorage"}</b></div>
+        <div class="pw"><span class="mu">Database Size</span><b>${kb} KB</b></div>
+        <div class="pw"><span class="mu">Records</span><b>${S.slots.length} slots · ${S.bk.length} bookings · ${S.apts.length} P2P</b></div>
+        <div class="pw" style="border:0"><span class="mu">Last Synced</span><b>${dbInfo.lastSaved}</b></div>
+        <div class="row"><button class="btn s" style="flex:1" data-a="go" data-v="db">${I("db",14)}Inspect Tables & Logs</button><button class="btn s d" data-a="reset">Reset DB</button></div>
+      </div>
+      <div class="card col">
+        <h3>System Controls</h3>
+        <div><label class="f">Check-in grace period (minutes)</label><div class="row"><input type="number" min="1" max="120" id="gr" value="${S.grace}" style="width:90px"><button class="btn s" data-a="grace">Save</button></div></div>
+        <div><button class="btn" style="width:100%" data-a="adv">${I("clock",16)}Advance Clock +20 min (Test Auto-Expiry)</button></div>
+      </div>
+    </div>
+  </div>`;
+};
+
+V.abk=()=>{
+  const list=S.bk.slice().sort((a,b)=>b.ts-a.ts);
+  return`<div class="ph row sp"><div><h2>All Campus Bookings (${list.length})</h2><p class="mu">Admin override: force check-in, release slots, or cancel reservations.</p></div>
+    <button class="btn s pri" data-a="expcsv">Export CSV</button></div>
+  <div class="card ov"><table class="tbl"><tr><th>ID</th><th>Slot</th><th>User</th><th>Plate</th><th>Window</th><th>Status</th><th>Fee</th><th>Admin Actions</th></tr>
+    ${list.map(b=>`<tr><td class="mu sm">${b.id}</td><td><b>${b.sid}</b></td><td>${nm(b.uid)}</td><td>${b.plate}</td><td class="mu sm">${dt(b.s)} ${tm(b.s)}–${tm(b.e)}</td><td><span class="bd ${SL[b.st][0]}">${SL[b.st][1]}</span></td><td>${b.price===0?"Free":"₹"+b.price}</td><td><div class="row">
+      ${b.st==="reserved"?`<button class="btn s pri" data-a="fcin" data-id="${b.id}">Check In</button>`:""}
+      ${live(b)?`<button class="btn s" data-a="rel" data-id="${b.id}">Release</button><button class="btn s d" data-a="cancel" data-id="${b.id}">Cancel</button>`:`<span class="mu sm">—</span>`}
+    </div></td></tr>`).join("")}
+  </table></div>`;
+};
+
+V.db=()=>{
+  const logs=(backendLive && serverLogs.length)?serverLogs:(S.logs||["Database initialized."]);
+  const tables=[
+    ["campus_slots", S.slots.length, "IARE Car Bays (C-01 to C-16)"],
+    ["bookings", S.bk.length, "All reservations & check-in history"],
+    ["users", S.users.length, "Students, Faculty & Admin accounts"],
+    ["apartment_slots", S.apts.length, "P2P Paid Apartment Slots & earnings"],
+    ["waitlist", S.wl.length, "Smart Slot Exchange FIFO queue"]
+  ];
+  return`<div class="ph row sp"><div><h2>Database Inspector & Audit Logs</h2><p class="mu">Live view of persisted tables (${backendLive?"smartpark_db.json on Java server":"Browser LocalStorage"}) and audit trail.</p></div>
+    <div class="row"><button class="btn s" data-a="expcsv">Export CSV</button><button class="btn s pri" data-a="expdb">${I("db",14)}Download JSON Backup</button></div></div>
+  <div class="g2">
+    <div class="card col">
+      <h3>Database Tables</h3>
+      <div class="ov"><table class="tbl"><tr><th>Table</th><th>Rows</th><th>Description</th></tr>
+        ${tables.map(([t,c,d])=>`<tr><td><b style="color:var(--l)">${t}</b></td><td><span class="bd g">${c}</span></td><td class="mu sm">${d}</td></tr>`).join("")}
+      </table></div>
+      <div style="margin-top:6px"><label class="f">Live JSON Snapshot (Read-Only)</label>
+        <textarea readonly style="width:100%;height:190px;background:#070c18;border:1px solid var(--b);border-radius:10px;padding:10px;color:#93c5fd;font:11.5px/1.4 monospace;resize:vertical">${JSON.stringify({slots:S.slots.length,bookings:S.bk.length,users:S.users.map(u=>({id:u.id,name:u.n,role:u.r})),apartments:S.apts.map(a=>({id:a.id,flat:a.flat,shared:a.shared,earn:a.earn}))},null,2)}</textarea>
+      </div>
+    </div>
+    <div class="card col">
+      <div class="row sp"><h3>Server Audit Log</h3><span class="bd">${logs.length} events</span></div>
+      <div style="max-height:360px;overflow-y:auto;background:#070c18;border:1px solid var(--b);border-radius:10px;padding:12px;font:12px/1.6 monospace;color:#cbd5e1">
+        ${logs.map(l=>`<div style="padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.06)">${l}</div>`).join("")}
+      </div>
+    </div>
+  </div>`;
 };
 
 V.slots=()=>`<div class="ph"><h2>Manage Campus Slots</h2><p class="mu">Add, toggle features, block, or delete parking bays.</p></div>
@@ -551,7 +627,7 @@ V.ana=()=>{
 
 const NAV={
   user:[["dash","Dashboard","grid"],["book","Campus Map","pin"],["apt","Apartment P2P","home"],["my","My Bookings","ticket"],["wl","Waiting List","clock"],["nt","Alerts","bell"]],
-  admin:[["dash","Overview","grid"],["slots","Campus Slots","pin"],["apt","Apartment P2P","home"],["ana","Analytics","chart"]]
+  admin:[["dash","Admin Overview","grid"],["abk","All Bookings","ticket"],["slots","Campus Slots","pin"],["apt","Apartment P2P","home"],["db","Database & Logs","db"],["ana","Analytics","chart"]]
 };
 
 function land(){
@@ -605,7 +681,8 @@ function render(){
       <header class="top">
         <button class="ib" data-a="side" aria-label="Toggle sidebar">${I("menu")}</button>
         <b style="flex:1">${tt}</b>
-        <span class="bd ${backendLive?"g":""}" title="Java HttpServer connection status">${backendLive?'<span class="pulse"></span> Java Backend · Live':'Local Demo Mode'}</span>
+        <button class="btn s ${u.r==="admin"?"pri":""}" data-a="as" data-id="${u.r==="admin"?"u1":"a1"}" title="Switch between Admin Panel and User Dashboard">${I("shield",14)}${u.r==="admin"?"Exit Admin":"Admin Panel"}</button>
+        <span class="bd ${backendLive?"g":""}" title="Java HttpServer + Persistent DB status">${backendLive?'<span class="pulse"></span> Java DB · Live':'Local Demo DB'}</span>
         <div style="position:relative"><button class="ib" data-a="bell" aria-label="Notifications">${I("bell")}${un?`<span class="dot">${un}</span>`:""}</button>${ui.bell?`<div class="card bell"><div class="row sp"><b>Notifications</b><button class="btn s" data-a="readall">Mark read</button></div>${nlist(S.nt.filter(n=>n.uid===u.id),5)||empty("bell","Nothing yet","Alerts appear here.")}</div>`:""}</div>
         <div class="row" style="gap:8px"><div class="av">${u.n[0]}</div><div class="lbl" style="line-height:1.2"><b class="sm">${u.n}</b><div class="mu sm">${u.r}</div></div></div>
       </header>
@@ -644,7 +721,12 @@ const A={
   readall:()=>{S.nt.forEach(n=>{if(n.uid===ui.uid)n.read=1});save();render()},
   grace:()=>{const v=+$("#gr").value;if(!(v>=1&&v<=120))return err("Enter 1–120 min");S.grace=v;save("Grace set to "+v);toast("Grace period: "+v+" min")},
   adv:()=>{S.off+=20*M;toast("Clock advanced +20 min");tick();save("Clock advanced +20m");render()},
-  reset:()=>{S=seed();save("Demo reset");ui.uid=null;ui.page="land";toast("Demo data reset");render()},
+  reset:()=>{S=seed();if(backendLive){fetch(API_BASE+"/api/db/reset",{method:"POST"}).catch(()=>{});}save("Admin reset database");ui.uid=null;ui.page="land";toast("Database reset to defaults");render()},
+  addusr:()=>{const n=$("#nu-n").value.trim(),e=$("#nu-e").value.trim().toLowerCase(),r=$("#nu-r").value;if(n.length<2||!e.includes("@"))return err("Enter valid name and email");if(S.users.some(x=>x.e===e))return err("Email already exists");S.users.push({id:"u"+(++S.seq),n,e,p:"demo",r});save("Admin added user: "+n);toast("Added "+n+" ("+r+")");render()},
+  delusr:e=>{const id=e.dataset.id;S.users=S.users.filter(u=>u.id!==id);save("Admin removed user "+id);toast("User removed");render()},
+  fcin:e=>{const b=S.bk.find(x=>x.id===e.dataset.id);if(b){b.st="active";save("Admin force check-in "+b.sid);toast("Checked in "+b.sid);render()}},
+  expdb:()=>{const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="smartpark_db_backup.json";a.click();toast("Database JSON backup downloaded")},
+  expcsv:()=>{const rows=[["BookingID","Slot","User","Plate","Start","End","Status","FeeINR"],...S.bk.map(b=>[b.id,b.sid,nm(b.uid),b.plate,new Date(b.s).toISOString(),new Date(b.e).toISOString(),b.st,b.price])];const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");const blob=new Blob([csv],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="smartpark_bookings.csv";a.click();toast("Bookings CSV exported")},
   add:()=>{const z=$("#az").value,n=Math.max(0,...S.slots.filter(s=>s.z===z).map(s=>+s.id.slice(1)))+1;S.slots.push({id:z+n,z,t:$("#at").value,ev:+$("#ae").checked,cov:+$("#ac").checked,acc:+$("#aa").checked,blk:0});toast("Added slot "+z+n);save("Added slot "+z+n);render()},
   tog:e=>{const x=sl(e.dataset.id),k=e.dataset.k;if(k==="t")x.t=x.t==="4W"?"2W":"4W";else x[k]=x[k]?0:1;save("Updated slot "+x.id);render()},
   blk:e=>{const x=sl(e.dataset.id);if(!x.blk&&S.bk.some(b=>b.sid===x.id&&live(b)))return err("Cancel live bookings first.");x.blk=x.blk?0:1;save("Toggled block "+x.id);render()},
@@ -1117,6 +1199,8 @@ async function boot(){
       const data=await sr.json();
       if(data&&!data.empty&&data.slots){S=data;}
       else{save("Initial state synced from browser");}
+      fetch(API_BASE+"/api/db/info").then(r=>r.json()).then(d=>{if(d&&d.engine)dbInfo=d;render();}).catch(()=>{});
+      fetch(API_BASE+"/api/logs").then(r=>r.json()).then(l=>{if(Array.isArray(l))serverLogs=l;}).catch(()=>{});
     }
   }catch(e){backendLive=false;}
   try{ui.uid=sessionStorage.getItem("sp-u")}catch(e){}

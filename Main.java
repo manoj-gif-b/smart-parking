@@ -10,7 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalTime;
+import java.nio.file.StandardOpenOption;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,19 +21,85 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * SmartPark v4 — Team Apex (IARE · ACSE01 Java OOP Hackathon)
+ * SmartPark v5 — Team Apex (IARE · ACSE01 Java OOP Hackathon)
  * Members: Baipothu Meghanadham, Duvari Prameela, Shivesh Bisht, Arja Nikhil
  *
- * Campus Layout:
- *   - Open Bike Zone (North): Free/random parking for two-wheelers (no slot booking required)
- *   - Car Row 1 (C-01 to C-08) & Car Row 2 (C-09 to C-16): Managed 4W car slots
- *   - Apartment P2P Paid-Slot Exchange: APT-01 to APT-06
+ * Pure Java OOP Backend + Persistent File Database (Zero external dependencies):
+ *   1. SmartParkDatabase : Persistent JSON file database (smartpark_db.json)
+ *                          + Persistent audit log (smartpark_audit.log)
+ *   2. ParkingSlot       : Encapsulated campus car slot model (C-01 to C-16)
+ *   3. ApartmentSlot     : Encapsulated P2P paid apartment slot model
+ *   4. ParkingManager    : Business logic, allocation, release, and DB sync
+ *   5. Main              : Built-in HttpServer on http://localhost:8080 + Console UI
  *
  * Compile & Run:
  *   javac Main.java
  *   java Main
  */
 
+/* ============================================================
+ *  1. SmartParkDatabase — Persistent Disk Storage Engine
+ * ============================================================ */
+class SmartParkDatabase {
+    private final Path dbFile = Paths.get("smartpark_db.json");
+    private final Path logFile = Paths.get("smartpark_audit.log");
+    private final DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private String lastSavedAt = "Not saved yet";
+
+    public synchronized String loadState() {
+        try {
+            if (Files.exists(dbFile)) {
+                String content = new String(Files.readAllBytes(dbFile), StandardCharsets.UTF_8);
+                if (content.trim().startsWith("{")) {
+                    lastSavedAt = "Loaded from disk";
+                    return content;
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("[DB Warning] Could not read " + dbFile + ": " + e.getMessage());
+        }
+        return null;
+    }
+
+    public synchronized void saveState(String json) {
+        try {
+            Files.write(dbFile, json.getBytes(StandardCharsets.UTF_8),
+                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+            lastSavedAt = LocalDateTime.now().format(dtf);
+        } catch (IOException e) {
+            System.out.println("[DB Error] Could not write " + dbFile + ": " + e.getMessage());
+        }
+    }
+
+    public synchronized void clearState() {
+        try {
+            Files.deleteIfExists(dbFile);
+            lastSavedAt = "Reset at " + LocalDateTime.now().format(dtf);
+        } catch (IOException e) {
+            System.out.println("[DB Error] Could not reset " + dbFile + ": " + e.getMessage());
+        }
+    }
+
+    public synchronized void appendAuditLog(String entry) {
+        try {
+            String line = entry + System.lineSeparator();
+            Files.write(logFile, line.getBytes(StandardCharsets.UTF_8),
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException ignored) {}
+    }
+
+    public synchronized long getDbSizeBytes() {
+        try { return Files.exists(dbFile) ? Files.size(dbFile) : 0; }
+        catch (IOException e) { return 0; }
+    }
+
+    public synchronized String getDbFileName() { return dbFile.toAbsolutePath().toString(); }
+    public synchronized String getLastSavedAt() { return lastSavedAt; }
+}
+
+/* ============================================================
+ *  2. ParkingSlot — Encapsulated Campus Car Slot
+ * ============================================================ */
 class ParkingSlot {
     private final String slotId;
     private final String rowName;
@@ -68,7 +135,6 @@ class ParkingSlot {
     public String getRowName()       { return rowName; }
     public boolean isOccupied()      { return occupied; }
     public String getVehicleNumber() { return vehicleNumber; }
-    public String getTimeWindow()    { return timeWindow; }
 
     @Override
     public String toString() {
@@ -78,26 +144,27 @@ class ParkingSlot {
     }
 }
 
+/* ============================================================
+ *  3. ApartmentSlot — Encapsulated P2P Paid Apartment Slot
+ * ============================================================ */
 class ApartmentSlot {
     private final String slotId;
     private final String flatNo;
     private final String ownerName;
     private final String vehicleType;
     private boolean sharedByOwner;
-    private String availableWindow;
     private int hourlyRate;
     private boolean rented;
     private String renterPlate;
     private int ownerEarnings;
 
     public ApartmentSlot(String slotId, String flatNo, String ownerName, String vehicleType,
-                         boolean sharedByOwner, String availableWindow, int hourlyRate, int initialEarnings) {
+                         boolean sharedByOwner, int hourlyRate, int initialEarnings) {
         this.slotId = slotId;
         this.flatNo = flatNo;
         this.ownerName = ownerName;
         this.vehicleType = vehicleType;
         this.sharedByOwner = sharedByOwner;
-        this.availableWindow = availableWindow;
         this.hourlyRate = hourlyRate;
         this.rented = false;
         this.renterPlate = "";
@@ -112,14 +179,26 @@ class ApartmentSlot {
     }
 }
 
+/* ============================================================
+ *  4. ParkingManager — Core OOP Manager + Persistent DB Sync
+ * ============================================================ */
 class ParkingManager {
     private final ArrayList<ParkingSlot> carSlots = new ArrayList<>();
     private final ArrayList<ApartmentSlot> apartmentSlots = new ArrayList<>();
     private final ArrayList<String> activityLog = new ArrayList<>();
     private final DateTimeFormatter tf = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private final SmartParkDatabase db = new SmartParkDatabase();
     private String syncedStateJson = null;
 
-    public ParkingManager() { initializeSlots(); }
+    public ParkingManager() {
+        initializeSlots();
+        this.syncedStateJson = db.loadState();
+        if (this.syncedStateJson != null) {
+            log("Database restored from smartpark_db.json (" + db.getDbSizeBytes() + " bytes).");
+        } else {
+            log("Fresh database ready (will persist to smartpark_db.json on first sync).");
+        }
+    }
 
     public synchronized void initializeSlots() {
         carSlots.clear();
@@ -127,13 +206,12 @@ class ParkingManager {
         for (int i = 1; i <= 8; i++) carSlots.add(new ParkingSlot(String.format("C-%02d", i), "Row 1"));
         for (int i = 9; i <= 16; i++) carSlots.add(new ParkingSlot(String.format("C-%02d", i), "Row 2"));
 
-        apartmentSlots.add(new ApartmentSlot("APT-01", "A-204", "Aarav Sharma", "4W", true,  "09:00 AM - 06:00 PM", 30, 420));
-        apartmentSlots.add(new ApartmentSlot("APT-02", "A-305", "Priya Reddy",  "4W", true,  "10:00 AM - 05:00 PM", 25, 300));
-        apartmentSlots.add(new ApartmentSlot("APT-03", "B-102", "Rohan Verma",  "2W", false, "09:00 AM - 06:00 PM", 15, 135));
-        apartmentSlots.add(new ApartmentSlot("APT-04", "B-401", "Sneha Nair",   "4W", true,  "08:30 AM - 04:30 PM", 35, 280));
-        apartmentSlots.add(new ApartmentSlot("APT-05", "C-208", "Karthik Rao",  "4W", false, "06:00 PM - 11:00 PM", 40, 240));
-        apartmentSlots.add(new ApartmentSlot("APT-06", "C-108", "Ananya Das",   "2W", true,  "09:00 AM - 07:00 PM", 15, 180));
-        log("Initialized 16 IARE Campus Car Slots (Row 1 & Row 2) + Open Bike Zone + 6 Apartment P2P Slots.");
+        apartmentSlots.add(new ApartmentSlot("APT-01", "A-204", "Aarav Sharma", "4W", true,  30, 420));
+        apartmentSlots.add(new ApartmentSlot("APT-02", "A-305", "Priya Reddy",  "4W", true,  25, 300));
+        apartmentSlots.add(new ApartmentSlot("APT-03", "B-102", "Rohan Verma",  "2W", false, 15, 135));
+        apartmentSlots.add(new ApartmentSlot("APT-04", "B-401", "Sneha Nair",   "4W", true,  35, 280));
+        apartmentSlots.add(new ApartmentSlot("APT-05", "C-208", "Karthik Rao",  "4W", false, 40, 240));
+        apartmentSlots.add(new ApartmentSlot("APT-06", "C-108", "Ananya Das",   "2W", true,  15, 180));
     }
 
     public synchronized String allocateCar(String plate, String window) {
@@ -165,28 +243,42 @@ class ParkingManager {
     }
 
     public synchronized String getSyncedStateJson() { return syncedStateJson; }
+
     public synchronized void setSyncedStateJson(String json, String eventNote) {
         this.syncedStateJson = json;
-        if (eventNote != null && !eventNote.isEmpty()) log("Web Sync: " + eventNote);
+        db.saveState(json);
+        if (eventNote != null && !eventNote.isEmpty()) log("DB Sync: " + eventNote);
+    }
+
+    public synchronized void resetDatabase() {
+        this.syncedStateJson = null;
+        db.clearState();
+        initializeSlots();
+        log("ADMIN RESET: Database cleared and re-initialized.");
     }
 
     public synchronized void log(String message) {
-        activityLog.add(0, "[" + LocalTime.now().format(tf) + "] " + message);
-        if (activityLog.size() > 60) activityLog.remove(activityLog.size() - 1);
+        String entry = "[" + LocalDateTime.now().format(tf) + "] " + message;
+        activityLog.add(0, entry);
+        if (activityLog.size() > 100) activityLog.remove(activityLog.size() - 1);
+        db.appendAuditLog(entry);
     }
 
     public synchronized List<String> getActivityLog() { return new ArrayList<>(activityLog); }
+    public synchronized SmartParkDatabase getDatabase() { return db; }
 
     public synchronized void printConsoleSummary() {
         long free = carSlots.stream().filter(s -> !s.isOccupied()).count();
         System.out.println("\n================ IARE CAMPUS CAR SLOTS (" + free + "/" + carSlots.size() + " FREE) ================");
-        System.out.println("  [North Zone] Bikes: OPEN / RANDOM PARKING (No slot booking required)");
         for (ParkingSlot s : carSlots) System.out.println("  " + s);
-        System.out.println("\n================ APARTMENT P2P PAID SLOTS ================");
-        for (ApartmentSlot a : apartmentSlots) System.out.println("  " + a);
+        System.out.println("\n================ DATABASE STATUS ================");
+        System.out.println("  File: " + db.getDbFileName() + " (" + db.getDbSizeBytes() + " bytes) | Last Saved: " + db.getLastSavedAt());
     }
 }
 
+/* ============================================================
+ *  5. Main — HttpServer + Admin DB APIs + Console UI
+ * ============================================================ */
 public class Main {
     private static final int PORT = 8080;
     private static final ParkingManager manager = new ParkingManager();
@@ -198,17 +290,8 @@ public class Main {
 
         server.createContext("/api/health", ex -> {
             if (handleCors(ex)) return;
-            sendJson(ex, 200, "{\"status\":\"ok\",\"backend\":\"Java OOP HttpServer\",\"team\":\"Apex\",\"appleMapsConfigured\":" + isAppleMapsConfigured() + "}");
-        });
-
-        server.createContext("/api/apple-maps/token", ex -> {
-            if (handleCors(ex)) return;
-            String token = System.getenv("APPLE_MAPS_TOKEN");
-            if (token != null && !token.trim().isEmpty()) {
-                sendJson(ex, 200, "{\"configured\":true,\"token\":\"" + esc(token.trim()) + "\"}");
-            } else {
-                sendJson(ex, 200, "{\"configured\":false,\"reason\":\"APPLE_MAPS_TOKEN environment variable is not set.\"}");
-            }
+            SmartParkDatabase db = manager.getDatabase();
+            sendJson(ex, 200, "{\"status\":\"ok\",\"backend\":\"Java OOP + Persistent DB\",\"team\":\"Apex\",\"dbBytes\":" + db.getDbSizeBytes() + ",\"lastSaved\":\"" + esc(db.getLastSavedAt()) + "\"}");
         });
 
         server.createContext("/api/state", ex -> {
@@ -220,51 +303,58 @@ public class Main {
                 String body = readBody(ex);
                 String note = ex.getRequestHeaders().getFirst("X-SmartPark-Event");
                 manager.setSyncedStateJson(body, note);
-                sendJson(ex, 200, "{\"saved\":true}");
+                sendJson(ex, 200, "{\"saved\":true,\"dbBytes\":" + manager.getDatabase().getDbSizeBytes() + "}");
             } else {
                 sendJson(ex, 405, "{\"error\":\"Method not allowed\"}");
             }
         });
 
-        server.createContext("/api/campus/allocate", ex -> {
+        // Admin Database Info Endpoint
+        server.createContext("/api/db/info", ex -> {
             if (handleCors(ex)) return;
-            try {
-                String body = readBody(ex);
-                String slotId = manager.allocateCar(
-                        extractJson(body, "plate", ""),
-                        extractJson(body, "timeWindow", "Active Window"));
-                sendJson(ex, 200, "{\"ok\":true,\"slotId\":\"" + slotId + "\"}");
-            } catch (Exception e) {
-                sendJson(ex, 400, "{\"ok\":false,\"error\":\"" + esc(e.getMessage()) + "\"}");
-            }
+            SmartParkDatabase db = manager.getDatabase();
+            sendJson(ex, 200, "{\"engine\":\"SmartPark File DB (JSON + Audit Log)\",\"file\":\"smartpark_db.json\",\"bytes\":" + db.getDbSizeBytes() + ",\"lastSaved\":\"" + esc(db.getLastSavedAt()) + "\",\"logCount\":" + manager.getActivityLog().size() + "}");
         });
 
-        server.createContext("/api/campus/release", ex -> {
+        // Admin Database Export Endpoint
+        server.createContext("/api/db/export", ex -> {
             if (handleCors(ex)) return;
-            try {
-                String body = readBody(ex);
-                String plate = manager.releaseCar(extractJson(body, "slotId", ""));
-                sendJson(ex, 200, "{\"ok\":true,\"releasedPlate\":\"" + esc(plate) + "\"}");
-            } catch (Exception e) {
-                sendJson(ex, 400, "{\"ok\":false,\"error\":\"" + esc(e.getMessage()) + "\"}");
+            String state = manager.getSyncedStateJson();
+            if (state == null) state = "{\"empty\":true}";
+            ex.getResponseHeaders().set("Content-Disposition", "attachment; filename=\"smartpark_db_backup.json\"");
+            sendJson(ex, 200, state);
+        });
+
+        // Admin Database Reset Endpoint
+        server.createContext("/api/db/reset", ex -> {
+            if (handleCors(ex)) return;
+            manager.resetDatabase();
+            sendJson(ex, 200, "{\"reset\":true}");
+        });
+
+        // Admin Live Server Audit Logs Endpoint
+        server.createContext("/api/logs", ex -> {
+            if (handleCors(ex)) return;
+            StringBuilder sb = new StringBuilder("[");
+            List<String> logs = manager.getActivityLog();
+            for (int i = 0; i < logs.size(); i++) {
+                if (i > 0) sb.append(",");
+                sb.append("\"").append(esc(logs.get(i))).append("\"");
             }
+            sb.append("]");
+            sendJson(ex, 200, sb.toString());
         });
 
         server.setExecutor(Executors.newFixedThreadPool(8));
         server.start();
 
         System.out.println("==========================================================");
-        System.out.println("  SmartPark v4 — Team Apex (IARE Campus Car-Only Slots)");
-        System.out.println("  Web App         : http://localhost:" + PORT);
-        System.out.println("  Apple MapKit JS : " + (isAppleMapsConfigured() ? "CONFIGURED" : "DEMO FALLBACK"));
+        System.out.println("  SmartPark v5 — Team Apex (Admin Panel + Persistent DB)");
+        System.out.println("  Web App  : http://localhost:" + PORT);
+        System.out.println("  Database : smartpark_db.json (auto-persisted on disk)");
         System.out.println("==========================================================");
 
         runConsoleMenu(server);
-    }
-
-    private static boolean isAppleMapsConfigured() {
-        String t = System.getenv("APPLE_MAPS_TOKEN");
-        return t != null && !t.trim().isEmpty();
     }
 
     private static void handleStatic(HttpExchange ex) throws IOException {
@@ -314,11 +404,6 @@ public class Main {
         try (OutputStream os = ex.getResponseBody()) { os.write(b); }
     }
 
-    private static String extractJson(String json, String key, String fallback) {
-        Matcher m = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
-        return m.find() ? m.group(1) : fallback;
-    }
-
     private static String esc(String s) {
         return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"");
     }
@@ -326,7 +411,7 @@ public class Main {
     private static void runConsoleMenu(HttpServer server) {
         Scanner sc = new Scanner(System.in);
         while (true) {
-            System.out.println("\n[Console Menu] 1. Status  2. Allocate Car Slot  3. Release Car Slot  4. Logs  0. Exit");
+            System.out.println("\n[Console Menu] 1. Status & DB  2. Allocate Car  3. Release Car  4. Audit Logs  0. Exit");
             System.out.print("Choice > ");
             if (!sc.hasNextLine()) break;
             String ch = sc.nextLine().trim();
@@ -334,12 +419,12 @@ public class Main {
                 switch (ch) {
                     case "1": manager.printConsoleSummary(); break;
                     case "2":
-                        System.out.print("Car Plate (e.g. TS09AB1234): ");
-                        System.out.println("-> Allocated Car Slot: " + manager.allocateCar(sc.nextLine().trim(), "Console Entry"));
+                        System.out.print("Car Plate: ");
+                        System.out.println("-> Allocated: " + manager.allocateCar(sc.nextLine().trim(), "Console"));
                         break;
                     case "3":
                         System.out.print("Car Slot ID (e.g. C-01): ");
-                        System.out.println("-> Released car: " + manager.releaseCar(sc.nextLine().trim()));
+                        System.out.println("-> Released: " + manager.releaseCar(sc.nextLine().trim()));
                         break;
                     case "4":
                         for (String l : manager.getActivityLog()) System.out.println("  " + l);
